@@ -42,8 +42,7 @@
   </div>
  </div></header>
  <div id="quick-search-panel" class="quick-search-panel" hidden><form id="quick-search" class="container quick-search-form">
-  <label class="visually-hidden" for="quick-mode">搜索类型</label><select id="quick-mode" name="mode"><option value="title">书名</option><option value="author">作者</option><option value="bookNo">国际标准书号</option><option value="publisher">出版社</option><option value="keyword">关键词</option></select>
-  <label class="visually-hidden" for="quick-query">搜索内容</label><input id="quick-query" name="query" placeholder="输入书名、作者或 国际标准书号" maxlength="255" required><button type="submit" class="icon-button" aria-label="提交搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+  <label class="visually-hidden" for="quick-query">搜索图书</label><input id="quick-query" name="query" placeholder="输入书名、作者、关键词或书号" maxlength="255" required><button type="submit" class="icon-button" aria-label="提交搜索"><svg class="icon"><use href="#i-search"/></svg></button>
  </form></div>
 </div>
 <div class="session-bar container" id="session-bar" hidden><span id="session-label"></span><button class="text-button" id="logout" type="button" hidden>退出登录</button></div>
@@ -76,14 +75,16 @@
  <section data-view="books" id="view-books" class="container catalog-view" hidden>
   <div class="page-title"><p class="eyebrow">阅享书店 / 图书目录</p><h1 id="catalog-heading">图书目录</h1><p id="catalog-description">在这里找到你的下一本好书。</p></div>
   <div class="catalog-layout"><aside class="catalog-filters"><details open id="category-disclosure" class="category-disclosure"><summary>图书分类</summary><nav class="category-sidebar" data-category-links="sidebar" aria-label="图书分类"></nav></details><details open id="filter-disclosure"><summary>筛选图书</summary><form class="stack" id="book-search">
+<label>搜索图书<input id="filter-query" maxlength="255" name="q" placeholder="书名、作者、关键词或书号"/></label>
+<details><summary>更多精确筛选</summary><div class="stack">
 <label>书名<input id="filter-title" maxlength="255" name="title" placeholder="输入书名"/></label>
 <label>作者<input maxlength="255" name="author" placeholder="输入作者"/></label>
 <label>书号<input maxlength="32" name="bookNo" placeholder="输入完整书号"/></label>
 <label>出版社<input maxlength="255" name="publisher"/></label>
 <label>关键字<input maxlength="100" name="keyword"/></label>
 <label>作者署名顺序<select name="authorOrder"><option value="">不限</option><option value="1">第一作者</option><option value="2">第二作者</option><option value="3">第三作者</option><option value="4">第四作者</option></select></label>
-<label class="checkbox"><input checked="" name="fuzzy" type="checkbox"/>包含关键词匹配</label>
-<div class="form-actions"><button class="primary" type="submit">查询图书</button><button type="reset">清空条件</button></div>
+</div></details>
+<div class="form-actions"><button class="primary" type="submit">搜索图书</button><button type="reset">清空条件</button></div>
 </form></details></aside><div class="catalog-results"><div class="catalog-toolbar"><p id="results-label" aria-live="polite">正在加载…</p><button type="button" class="text-button" id="filters-clear">清空筛选</button></div><div id="book-list" aria-live="polite"></div></div></div>
  </section>
  <section data-view="detail" id="view-detail" class="container detail-view" hidden><div id="book-detail"></div></section>
@@ -264,7 +265,7 @@
 </section>
  <pre id="last-result" hidden></pre>
 </main>
-<section class="footer-search"><div class="container"><div><h2>正在寻找某一本书？</h2><p>一本正在寻找的书，一位想再读的作者。</p><form id="footer-search-form" class="footer-search-form"><label class="visually-hidden" for="footer-query">搜索书名</label><input id="footer-query" name="query" placeholder="输入书名、作者或 国际标准书号" required maxlength="255"><select name="mode" aria-label="搜索类型"><option value="title">书名</option><option value="author">作者</option><option value="bookNo">国际标准书号</option></select><button class="icon-button" type="submit" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button></form></div><img src="/assets/readings/books-zh.svg" alt="" loading="lazy"></div></section>
+<section class="footer-search"><div class="container"><div><h2>正在寻找某一本书？</h2><p>一本正在寻找的书，一位想再读的作者。</p><form id="footer-search-form" class="footer-search-form"><label class="visually-hidden" for="footer-query">搜索图书</label><input id="footer-query" name="query" placeholder="输入书名、作者、关键词或书号" required maxlength="255"><button class="icon-button" type="submit" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button></form></div><img src="/assets/readings/books-zh.svg" alt="" loading="lazy"></div></section>
 <footer class="store-footer"><div class="container"><div class="footer-grid"><div><a class="wordmark" href="#/home">阅享书店</a><p class="serif">每一次翻页，<br>都是一个新的开始。</p></div><div><h3>探索书目</h3><a href="#/books">所有图书</a><a href="#/books?keyword=文学小说&fuzzy=false">文学与小说</a><a href="#/books?keyword=历史文化&fuzzy=false">历史与文化</a><a href="#/books?keyword=计算机技术&fuzzy=false">计算机与技术</a></div><div><h3>我的阅读</h3><button type="button" data-view-button="orders" data-auth-required="CUSTOMER,STAFF">订单与发货</button><button type="button" data-view-button="account" data-auth-required="CUSTOMER,STAFF,SUPPLIER">账户设置</button><button type="button" data-view-button="inquiries" data-auth-required="CUSTOMER,STAFF">图书询价</button><button type="button" data-open-cart>购物车</button></div><div><h3>书店业务</h3><button type="button" data-view-button="books-admin" data-roles="STAFF" hidden>书目维护</button><button type="button" data-view-button="stock" data-roles="STAFF" hidden>库存与入库</button><button type="button" data-view-button="shortages" data-roles="STAFF" hidden>缺书管理</button><button type="button" data-view-button="purchases" data-roles="STAFF" hidden>采购与到货</button><button type="button" data-view-button="customers" data-auth-required="STAFF">客户与信用</button><button type="button" data-view-button="suppliers" data-auth-required="STAFF">供书商管理</button><button type="button" data-view-button="catalog" data-auth-required="SUPPLIER">供应商目录</button></div></div><div class="footer-bottom"><span>图书价格以人民币计价</span><span>阅享书店 · 让阅读成为日常</span></div></div></footer>
 <dialog id="auth-dialog" class="drawer auth-drawer" aria-labelledby="auth-heading"><button type="button" class="drawer-close icon-button" data-close-dialog="auth-dialog" aria-label="关闭登录窗口"><svg class="icon"><use href="#i-close"/></svg></button><h2 id="auth-heading">登录阅享书店</h2><img id="auth-illustration" class="auth-illustration" src="/assets/readings/login-zh.svg" alt=""><p id="auth-message" role="status" aria-live="polite">使用你的顾客、店员或供书商账号登录。</p><form class="stack drawer-form" id="login-form">
 <label>登录账号<input autocomplete="username" maxlength="64" name="username" required=""/></label>

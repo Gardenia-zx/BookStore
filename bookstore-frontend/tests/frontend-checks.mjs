@@ -75,4 +75,13 @@ assert.equal(diverseShelf.target,'home-books');
 assert.equal(diverseShelf.rows.length,16,'Featured shelf must represent every category');
 assert.equal(new Set(diverseShelf.rows.map(book=>book.category_name)).size,16);
 assert.ok(categoryRequests.every(params=>params.get('fuzzy')==='false'&&params.get('size')==='1'),'Category navigation uses exact tags through the existing API');
-console.log('PASS Chinese interface, HTML references, local assets, cross-origin session + CSRF, exact money arithmetic, cart limits, role guard and diverse category shelf');
+context.closeSearch=()=>{};context.location={hash:''};
+vm.runInContext(source('function submitQuick(','function statusBadge('),context);
+for(const query of ['数据库','鲁迅','文学小说','978-7-000-00000-1']) {
+  context.searchData={query:'  '+query+'  '};
+  vm.runInContext('submitQuick(searchData)',context);
+  const params=new URLSearchParams(context.location.hash.split('?')[1]);
+  assert.deepEqual([...params.entries()],[['q',query]],'Search submits a single trimmed query for backend matching');
+}
+assert.throws(()=>vm.runInContext('submitQuick({query:"   "})',context),/请输入搜索内容/);
+console.log('PASS Chinese interface, HTML references, local assets, cross-origin session + CSRF, exact money arithmetic, cart limits, role guard, diverse category shelf and unified search submission');

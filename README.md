@@ -148,7 +148,7 @@ npm --prefix bookstore-frontend run build
 pwsh -File bookstore-backend/scripts/smoke.ps1 -Java "$env:JAVA_HOME/bin/java.exe"
 ```
 
-脚本创建独立临时 MySQL 数据目录和 Java 进程，执行 **71 项断言（原业务 44 项、视图 23 项、订单分页与索引 4 项）**，包括角色授权、重复请求、库存与余额并发、分批到货、超量拒绝、价格快照、整批回滚和订单分页，结束后清理临时数据。MySQL 安装位置不同时，可用 `-MysqlBin` 指定其 `bin` 目录。修改书目清单后还可用 Python 运行 `bookstore-backend/scripts/check_real_catalog.py`，检查 ISBN、分类与 SQL 可复现性；迁移备份工具另需 PyYAML。
+脚本创建独立临时 MySQL 数据目录和 Java 进程，执行 **84 项断言（原业务 44 项、视图 23 项、订单分页与索引 4 项、统一搜索 13 项）**，包括角色授权、重复请求、库存与余额并发、分批到货、超量拒绝、价格快照、整批回滚、订单分页，以及跨字段搜索、去重、字面匹配与书号识别，结束后清理临时数据。MySQL 安装位置不同时，可用 `-MysqlBin` 指定其 `bin` 目录。修改书目清单后还可用 Python 运行 `bookstore-backend/scripts/check_real_catalog.py`，检查 ISBN、分类与 SQL 可复现性；迁移备份工具另需 PyYAML。
 
 ## 进一步说明
 

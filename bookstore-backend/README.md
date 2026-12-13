@@ -99,7 +99,9 @@ mvn package
 | 店员建立和维护供书商、匹配目录 | `GET/POST /api/staff/suppliers`、`PUT /api/staff/suppliers/{id}`、`GET /api/staff/suppliers/{id}/catalog`、`PUT /api/staff/suppliers/{id}/catalog/{supplierBookNo}/match` |
 | 供应商发布、更新或撤下自己的书目 | `GET /api/supplier/catalog`、`PUT /api/supplier/catalog/{supplierBookNo}` |
 
-书目查询参数为 `bookNo`、`title`、`publisher`、`keyword`、`author`、`authorOrder` 和 `fuzzy`。文本条件默认精确匹配，`fuzzy=true` 使用包含匹配。列表通过 `page`、`size` 分页，页码从 0 开始。
+普通搜索使用 `GET /api/books?q=搜索词`：书名、作者姓名、关键词任一包含输入即返回该书，同书多处命中只返回一行；完整书号也可直接查找。以978或979开头的13位书号去掉空格、连字符后按书号精确查询。`q` 会去除首尾空白，最多255字符，输入中的 `%`、`_`、`!` 按字面匹配。
+
+原有 `bookNo`、`title`、`publisher`、`keyword`、`author`、`authorOrder` 和 `fuzzy` 参数继续用于分类与精确筛选；这些条件与 `q` 取交集。它们默认精确匹配，`fuzzy=true` 使用包含匹配；`q` 的包含匹配不依赖该开关。列表通过 `page`、`size` 分页，页码从0开始。
 
 ### 一笔订单
 
@@ -125,6 +127,6 @@ pwsh -File scripts/smoke.ps1 -Java "$env:JAVA_HOME/bin/java.exe"
 
 ## 业务视图
 
-书目、采购明细、缺书概览和订单汇总查询已接入四个 INVOKER 视图，保留原事务锁和写入规则。视图23项与订单分页/索引4项，完整隔离验收共71项断言。安装、计算口径、可更新性与权限验证见 [业务视图说明](docs/business-views.md)。
+书目、采购明细、缺书概览和订单汇总查询已接入四个 INVOKER 视图，保留原事务锁和写入规则。原业务44项、视图23项、订单分页/索引4项和统一搜索13项，完整隔离验收共84项断言。安装、计算口径、可更新性与权限验证见 [业务视图说明](docs/business-views.md)。
 
 订单列表采用先过滤分页、再连接按单汇总视图，时间索引支持全局最近订单取数。实测和大OFFSET限制见 [订单查询优化](docs/order-query-optimization.md)。

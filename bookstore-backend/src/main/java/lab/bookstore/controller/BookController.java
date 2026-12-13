@@ -17,12 +17,13 @@ public class BookController {
 
     /**
      *
+     * @param q 统一搜索词，匹配书名、作者、关键词或完整书号
      * @param bookNo 书本号
      * @param title 书名
      * @param publisher 出版社
      * @param keyword 关键词
      * @param author 作者
-     * @param authorOrder 作者ID
+     * @param authorOrder 作者署名顺序
      * @param fuzzy
      * @param page 分页
      * @param size 页大小
@@ -32,6 +33,7 @@ public class BookController {
      */
     @GetMapping
     public List<Map<String, Object>> browse(
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) String bookNo,
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String publisher,
@@ -41,7 +43,7 @@ public class BookController {
             @RequestParam(defaultValue = "false") boolean fuzzy,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return books.browse(bookNo, title, publisher, keyword, author, authorOrder, fuzzy, page, size);
+        return books.browse(q, bookNo, title, publisher, keyword, author, authorOrder, fuzzy, page, size);
     }
 
     /**

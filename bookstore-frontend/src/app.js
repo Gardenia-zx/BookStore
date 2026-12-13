@@ -261,7 +261,7 @@ function renderBooks() {
   syncCategoryLinks();
   const page = state.pages.books || 0;
   $("results-label").textContent = state.books.length ? "第 " + (page * pageSize + 1) + "–" + (page * pageSize + state.books.length) + " 项" : "没有找到相关图书";
-  $("catalog-heading").textContent = state.bookFilters.get("title") ? "搜索：" + state.bookFilters.get("title") : state.bookFilters.get("author") ? state.bookFilters.get("author") + " 的作品" : state.bookFilters.get("keyword") || "图书目录";
+  $("catalog-heading").textContent = state.bookFilters.get("q") ? "搜索：" + state.bookFilters.get("q") : state.bookFilters.get("title") ? "搜索：" + state.bookFilters.get("title") : state.bookFilters.get("author") ? state.bookFilters.get("author") + " 的作品" : state.bookFilters.get("keyword") || "图书目录";
 }
 
 function priceMinor(value) {
@@ -539,8 +539,7 @@ bindForm("register-form", "注册成功，请使用新账号登录", async (data
 });
 bindForm("book-search", "查询完成", async (data) => {
   const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(data)) if (value && name !== "fuzzy") params.set(name, value.trim());
-  params.set("fuzzy", data.fuzzy === "on");
+  for (const [name, value] of Object.entries(data)) if (value.trim()) params.set(name, value.trim());
   state.bookFilters = params;
   state.pages.books = 0;
   window.history.replaceState(null,"","#/books?"+params);
@@ -781,13 +780,11 @@ function openAuth(mode="login") {
 function syncFilters() {
   const form=$("book-search");
   for(const input of form.elements){if(input.type==="checkbox")input.checked=input.defaultChecked;else if(input.tagName==="SELECT")input.selectedIndex=0;else if(input.tagName==="INPUT")input.value=input.defaultValue;}
-  form.elements.fuzzy.checked=!state.bookFilters.size || state.bookFilters.get("fuzzy")==="true";
   for(const [name,value] of state.bookFilters){const input=form.elements.namedItem(name);if(input){if(input.type==="checkbox")input.checked=value==="true";else input.value=value;}}
 }
 function submitQuick(data) {
   const query=data.query.trim();if(!query)throw new Error("请输入搜索内容。");
-  const params=new URLSearchParams();const mode=/^(?:978|979)\d{10}$/.test(query.replaceAll("-",""))?"bookNo":data.mode;
-  params.set(mode,mode==="bookNo"?query.replaceAll("-",""):query);params.set("fuzzy",mode!=="bookNo");
+  const params=new URLSearchParams({q:query});
   closeSearch();
   location.hash="/books?"+params;
 }

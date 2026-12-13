@@ -83,7 +83,7 @@ available_qty = 活动记录 ? max(needed_qty - open_qty, 0) : 0
 
 ## 验证与限制
 
-`scripts/views-checks.ps1` 由 `scripts/smoke.ps1` 在隔离数据库执行，包含视图23项及订单分页/索引回归4项，连同原44项共71项。覆盖：
+`scripts/views-checks.ps1` 由 `scripts/smoke.ps1` 在隔离数据库执行，包含视图23项及订单分页/索引回归4项；连同原44项和 `scripts/search-checks.ps1` 的统一搜索13项，共84项。视图部分覆盖：
 
 - 四个视图存在、INVOKER、真实可更新性和 CHECK OPTION。
 - 多作者、多关键词不重复书目，停用书目与店员维护分开。

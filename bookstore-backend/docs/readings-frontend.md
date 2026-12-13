@@ -7,7 +7,7 @@
 | 页面 | 地址 | 现有接口 |
 |---|---|---|
 | 首页书架 | `#/home` | `GET /api/books`，作者信息来自对应图书详情 |
-| 搜索与书目 | `#/books`，支持书名、作者、ISBN、出版社、关键词、有序作者及包含匹配 | `GET /api/books` |
+| 搜索与书目 | `#/books?q=搜索词`，统一匹配书名、作者、关键词或完整书号；另有更多精确筛选 | `GET /api/books` |
 | 图书详情与套书 | `#/book/{ISBN}` | `GET /api/books/{bookNo}` |
 | 登录、注册、退出 | 侧边面板 | 原有 `/api/auth/csrf`、`login`、`register`、`logout`、`me` |
 | 购物车与订购 | 购物车抽屉、`#/checkout` | `POST /api/me/orders` |

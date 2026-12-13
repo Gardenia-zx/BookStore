@@ -14,7 +14,7 @@ public class BookMapper {
         this.db = db;
     }
 
-    public List<Map<String, Object>> browse(String bookNo, String title, String publisher,
+    public List<Map<String, Object>> browse(String q, String bookNo, String title, String publisher,
             String keyword, String author, Integer authorOrder, boolean fuzzy, int page, int size) {
         var sql = new StringBuilder("""
                 SELECT b.book_no, b.title, b.book_type, b.price, b.stock_qty, b.cover_url, b.publisher_name
@@ -22,6 +22,25 @@ public class BookMapper {
                 WHERE 1=1
                 """);
         var parameters = new ArrayList<Object>();
+        if (q != null && !q.isBlank()) {
+            String compact = q.replaceAll("[\\s-]", "");
+            if (compact.matches("(?:978|979)[0-9]{10}")) {
+                filter(sql, parameters, "b.book_no", compact, false);
+            } else {
+                sql.append("""
+                         AND (b.book_no = ? OR b.title LIKE ? ESCAPE '!'
+                              OR EXISTS (SELECT 1 FROM book_author qa JOIN author a ON a.author_id = qa.author_id
+                                         WHERE qa.book_no = b.book_no AND a.author_name LIKE ? ESCAPE '!')
+                              OR EXISTS (SELECT 1 FROM book_keyword qk
+                                         WHERE qk.book_no = b.book_no AND qk.keyword_text LIKE ? ESCAPE '!'))
+                        """);
+                parameters.add(q);
+                String pattern = containsPattern(q);
+                parameters.add(pattern);
+                parameters.add(pattern);
+                parameters.add(pattern);
+            }
+        }
         filter(sql, parameters, "b.book_no", bookNo, false);
         filter(sql, parameters, "b.title", title, fuzzy);
         filter(sql, parameters, "b.publisher_name", publisher, fuzzy);
@@ -54,9 +73,12 @@ public class BookMapper {
         }
         sql.append(" AND ").append(column);
         sql.append(fuzzy ? " LIKE ? ESCAPE '!'" : " = ?");
-        parameters.add(fuzzy ? "%" + value.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%" : value);
+        parameters.add(fuzzy ? containsPattern(value) : value);
     }
 
+    private String containsPattern(String value) {
+        return "%" + value.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+    }
 
     public Map<String, Object> detailHeader(String bookNo) {
         return db.one("""
