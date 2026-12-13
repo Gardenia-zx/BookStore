@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-11",
+  "reference": "https://www.readings.com.au/",
+  "scope": "existing backend API supported frontend",
+  "build": "mvn clean package and npm run build passed",
+  "frontend_checks": "passed",
+  "backend_smoke_checks": 17,
+  "backend_smoke": "passed in isolated MySQL with allowed Origin on session and business requests",
+  "public_assets": "served by independent frontend; production build asset references checked",
+  "private_endpoints": "anonymous GET denied",
+  "browser": [
+    "home shelf with 12 real books",
+    "Java title search with 2 results",
+    "out of stock book remains orderable",
+    "guest cart retained after customer login",
+    "customer checkout uses profile address and discount",
+    "staff order detail and shipping form",
+    "staff customer and credit selection",
+    "staff supplier catalog",
+    "supplier own catalog and edit form",
+    "mobile navigation",
+    "three-volume book set",
+    "mobile exact author search and collapsed filters",
+    "no horizontal overflow at 390px"
+  ],
+  "data_changes": "No local business mutations during frontend verification",
+  "limitations": [
+    "Book covers absent in current DB use explicit placeholders",
+    "No APIs for original site editorial content, newsletter, wishlist, gift cards, payment or shipping fees",
+    "Not a pixel-identical copy of every original page",
+    "Docker/Nginx container not started because Docker engine is not running",
+    "Original backend implementation cannot be determined from public frontend assets"
+  ],
+  "files": [
+    "../bookstore-frontend/src/index.html",
+    "../bookstore-frontend/src/app.js",
+    "../bookstore-frontend/src/api.js",
+    "../bookstore-frontend/src/motion.js",
+    "../bookstore-frontend/src/styles",
+    "../bookstore-frontend/webpack.config.cjs",
+    "../bookstore-frontend/deploy/default.conf.template",
+    "../bookstore-frontend/Dockerfile",
+    "src/main/java/lab/bookstore/config/SecurityConfig.java",
+    "src/main/resources/application.yml"
+  ],
+  "localization": {
+    "brand": "阅享书店",
+    "static_english_text": 0,
+    "english_accessibility_labels": 0,
+    "chinese_carousel_slides": 3,
+    "chinese_svg_illustrations": 5,
+    "login_registration_cart_headings": "Chinese, browser verified",
+    "mobile_390px_overflow": false,
+    "javascript_checks": "passed",
+    "packaged_files_match_source": true,
+    "business_data": "unchanged"
+  },
+  "stack": {
+    "jquery": "3.7.1",
+    "bootstrap": "4.6.2",
+    "swiper": "12.2.0",
+    "viewloader": "2.0.2",
+    "webpack": "5.113.0",
+    "source_map": "https://www.readings.com.au/assets/main__core.30f2791d.js.map",
+    "reference_versions_verified": [
+      "jquery",
+      "bootstrap",
+      "swiper"
+    ],
+    "reference_tool_names_verified": [
+      "viewloader",
+      "webpack"
+    ],
+    "backend": "Java 17 / Spring Boot 3.4.3 / JDBC / MySQL 8 (existing)"
+  },
+  "separated_deployment": {
+    "frontend": "bookstore-frontend/dist",
+    "backend": "API-only JAR; no BOOT-INF/classes/static",
+    "development_proxy": "/api -> Java 8080 (browser QA used 18080)",
+    "production_proxy": "Nginx template",
+    "direct_origin": "API_BASE_URL build value; credentials=include; exact backend CORS allowlist",
+    "csrf": "retained",
+    "cors_tests": "preflight allowed with credentials, unknown origin denied; all isolated transaction requests carry allowed Origin",
+    "docker_runtime": "not run: Docker Desktop engine unavailable",
+    "remote_deployment": "not requested",
+    "forwarded_headers": "explicit BOOKSTORE_FORWARD_HEADERS_STRATEGY=framework for trusted HTTPS proxy; source-origin integration check passed",
+    "test_processes": "owned QA servers stopped; isolated database cleaned by test script"
+  },
+  "motion": {
+    "hero": "Swiper, speed 1000ms, delay 5000ms, loop, dots, pause, keyboard, drag support",
+    "shelves": "Swiper, speed 500ms, responsive 2/4/6 books, controls and drag support",
+    "drawers": "400ms native dialog animation; opening/open/closing states observed; Escape verified",
+    "search": "jQuery slideDown/slideUp, 400ms",
+    "other": [
+      "navigation hover/focus",
+      "header scroll transition",
+      "cover hover",
+      "scroll reveal",
+      "balanced Chinese headline"
+    ],
+    "reduced_motion": "implemented; system preference not changed during browser QA"
+  },
+  "browser_current_change": [
+    "development and production-mode frontend via independent Java proxy",
+    "12 real books, 3 initialized shelves",
+    "hero dot selection changes actual slide",
+    "shelf next button produces 500ms translated wrapper",
+    "customer login with session and CSRF",
+    "cart addition, correct discount, animated close and restored page scrolling",
+    "search for 三体 returns 三体全集",
+    "390px navigation drawer and Escape close",
+    "three-volume set details",
+    "390px home: 339px slide inside 339px hero, two books per shelf, no horizontal overflow",
+    "staff orders and customer-credit data",
+    "supplier own catalog",
+    "logout",
+    "no browser console errors"
+  ],
+  "catalog_balance": {
+    "report": "../data/catalog_balance_report.json",
+    "books": 763,
+    "categories": 16,
+    "featured_shelf": "16 books, one from each category; browser verified",
+    "category_navigation": "desktop, home, sidebar and mobile verified"
+  }
+}

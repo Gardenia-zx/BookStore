@@ -1,0 +1,76 @@
+.hero-carousel {
+  isolation: isolate;
+  .swiper-wrapper {align-items: stretch;}
+  .hero-slide {height: auto; min-width: 0; text-decoration: none;}
+  .carousel-controls {z-index: 5; pointer-events: none; button {pointer-events: auto;}}
+  .swiper-slide-active .banner-copy {animation: banner-copy-in .85s .15s both;}
+  .swiper-slide-active .banner-book-1 {animation: book-arrive-left 1.1s .12s both;}
+  .swiper-slide-active .banner-book-2 {animation: book-arrive-middle 1.1s .22s both;}
+  .swiper-slide-active .banner-book-3 {animation: book-arrive-right 1.1s .3s both;}
+  .banner-orbit {animation: orbit-breathe 6s ease-in-out infinite alternate;}
+}
+.welcome-header h1 {text-wrap: balance;}
+@keyframes banner-copy-in {from {opacity: 0; transform: translateY(22px);} to {opacity: 1; transform: translateY(0);}}
+@keyframes book-arrive-left {from {opacity: 0; transform: translate(-25px, 45px) rotate(-18deg);} to {opacity: 1; transform: rotate(-13deg);}}
+@keyframes book-arrive-middle {from {opacity: 0; transform: translateY(50px) rotate(8deg);} to {opacity: 1; transform: rotate(5deg);}}
+@keyframes book-arrive-right {from {opacity: 0; transform: translate(25px, 45px) rotate(20deg);} to {opacity: 1; transform: rotate(15deg);}}
+@keyframes orbit-breathe {from {transform: scale(.96);} to {transform: scale(1.035);}}
+.carousel-controls button[data-slide-button] {transition: background .25s, transform .25s;}
+.carousel-controls button[aria-current=true] {transform: scale(1.3);}
+.hero-carousel:focus-within .banner-orbit, .hero-carousel:hover .banner-orbit {animation-play-state: paused;}
+
+.store-header {transition: padding .35s ease;}
+.site-top {transition: box-shadow .35s ease;}
+.site-top.is-scrolled {box-shadow: 0 5px 20px #0000000c; .store-header {padding-top: 16px; padding-bottom: 16px;}}
+.mega[open] .mega-menu {animation: menu-in .3s ease-out both;}
+.mega summary:after {transition: transform .25s;}
+.mega[open] summary:after {transform: rotate(225deg);}
+@keyframes menu-in {from {opacity: 0; transform: translateY(-10px);} to {opacity: 1; transform: translateY(0);}}
+.desktop-navigation > a, .mega-grid a {transition: color .2s, opacity .2s;}
+.desktop-navigation > a:hover {color: #3865a0;}
+.header-tools .icon-button {transition: transform .2s; &:hover {transform: translateY(-2px);}}
+html.drawer-visible {overflow: hidden; scrollbar-gutter: stable;}
+.drawer {will-change: transform;}
+.drawer[data-motion=opening]::backdrop {animation: backdrop-in .4s both;}
+.drawer[data-motion=closing]::backdrop {animation: backdrop-out .4s both;}
+@keyframes backdrop-in {from {background: #82828200;} to {background: #82828280;}}
+@keyframes backdrop-out {from {background: #82828280;} to {background: #82828200;}}
+.drawer-close {transition: transform .25s; &:hover {transform: rotate(90deg);}}
+.drawer .drawer-form, .drawer .auth-switch {animation: menu-in .45s .1s both;}
+
+.book-shelf {
+  overflow: hidden;
+  padding: 12px 2px 60px;
+  margin-top: -12px;
+  .book-grid {display: flex; gap: 0; align-items: stretch;}
+  .book-card {height: auto; min-width: 0; flex-shrink: 0;}
+  .shelf-controls {display: flex; justify-content: flex-end; gap: 9px; padding-top: 20px;}
+  .shelf-controls button {display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: white; font-size: 23px; transition: background .2s, transform .2s;}
+  .shelf-controls button:hover {background: #eef7ff; transform: translateX(2px);}
+  .shelf-controls button:disabled {opacity: .25;}
+  .shelf-controls .swiper-button-lock {display: none;}
+  .shelf-progress {position: absolute; top: auto; left: 0; bottom: 7px; height: 2px; background: #e9e9e5;}
+  .swiper-pagination-progressbar-fill {background: #1d1d1f;}
+  .swiper-pagination-lock {display: none;}
+}
+.book-card .cover-slot {transform-origin: 50% 90%; transition: transform .35s, filter .35s;}
+.book-card .add-cart {transition: color .25s, background .25s, border-color .25s, transform .25s;}
+@media(hover: hover) {
+  .book-card:hover .cover-slot {transform: translateY(-7px) rotate(-1.5deg); filter: drop-shadow(3px 10px 8px #0002);}
+  .book-card .add-cart:hover {transform: translateY(-2px);}
+  .browse-tile img {transition: transform .5s cubic-bezier(.2,.65,.2,1);}
+  .browse-tile:hover img {transform: translateY(-7px) scale(1.035);}
+  .category-grid a {transition: background .25s, transform .25s, box-shadow .25s; &:hover {transform: translateY(-3px); box-shadow: 0 6px 16px #00000008;}}
+}
+.book-card, .browse-tile, .category-grid a, .reading-callout-inner {transition: opacity .55s var(--reveal-delay, 0ms), translate .55s var(--reveal-delay, 0ms);}
+.reveal-pending {opacity: 0; translate: 0 18px;}
+.revealed {opacity: 1; translate: 0 0;}
+@media(max-width: 742px) {
+  .site-top.is-scrolled .store-header {padding-top: 16px; padding-bottom: 16px;}
+  .book-shelf {padding-bottom: 35px; .shelf-controls {padding-top: 14px;}}
+}
+@media(prefers-reduced-motion: reduce) {
+  html {scroll-behavior: auto;}
+  *, *::before, *::after {animation: none !important; transition: none !important;}
+  .reveal-pending {opacity: 1; translate: none;}
+}

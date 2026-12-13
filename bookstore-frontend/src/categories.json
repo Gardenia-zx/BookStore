@@ -1,0 +1,82 @@
+[
+  {
+    "id": "literature",
+    "name": "文学小说",
+    "description": "中外小说、散文诗歌与文学研究"
+  },
+  {
+    "id": "history",
+    "name": "历史文化",
+    "description": "中国历史、世界历史、人物传记与考古"
+  },
+  {
+    "id": "science",
+    "name": "科学科普",
+    "description": "科学发现、科学史与大众科普"
+  },
+  {
+    "id": "math",
+    "name": "数理化学",
+    "description": "数学、物理与化学"
+  },
+  {
+    "id": "earth",
+    "name": "天文地理",
+    "description": "宇宙、地球、海洋与地理"
+  },
+  {
+    "id": "biology",
+    "name": "生命科学",
+    "description": "动物、植物、生态与生物科学"
+  },
+  {
+    "id": "computing",
+    "name": "计算机技术",
+    "description": "程序设计、网络、数据与人工智能"
+  },
+  {
+    "id": "engineering",
+    "name": "工程技术",
+    "description": "机械、电子、材料与工程应用"
+  },
+  {
+    "id": "business",
+    "name": "经济管理",
+    "description": "经济、金融、管理与商业"
+  },
+  {
+    "id": "psychology",
+    "name": "哲学心理",
+    "description": "哲学思考、心理学与自我成长"
+  },
+  {
+    "id": "society",
+    "name": "社会法律",
+    "description": "社会研究、公共事务与法律"
+  },
+  {
+    "id": "language",
+    "name": "语言学习",
+    "description": "外语学习、语言学与翻译"
+  },
+  {
+    "id": "art",
+    "name": "艺术设计",
+    "description": "绘画、艺术欣赏与设计"
+  },
+  {
+    "id": "education",
+    "name": "教育成长",
+    "description": "教育研究、学习方法与家庭教育"
+  },
+  {
+    "id": "health",
+    "name": "生活健康",
+    "description": "日常生活、健康常识与医学知识"
+  },
+  {
+    "id": "children",
+    "name": "少儿读物",
+    "description": "儿童科普、益智与探索"
+  }
+]

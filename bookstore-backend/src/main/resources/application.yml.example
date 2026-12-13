@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: bookstore
+  datasource:
+    url: "${BOOKSTORE_DB_URL:jdbc:mysql://localhost:3306/bookstore?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}"
+    username: "${BOOKSTORE_DB_USER:root}"
+    password: "${BOOKSTORE_DB_PASSWORD:}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  forward-headers-strategy: "${BOOKSTORE_FORWARD_HEADERS_STRATEGY:none}"
+  address: "${BOOKSTORE_BIND_ADDRESS:127.0.0.1}"
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        same-site: "${BOOKSTORE_COOKIE_SAME_SITE:lax}"
+        http-only: true
+        secure: "${BOOKSTORE_SECURE_COOKIE:false}"
+
+bookstore:
+  web:
+    allowed-origins: "${BOOKSTORE_ALLOWED_ORIGINS:}"
+  inventory:
+    # 仅首次初始化数据库阈值；之后在店员“库存与入库”页面调整。
+    min-stock-qty: "${BOOKSTORE_MIN_STOCK_QTY:5}"
+  bootstrap:
+    staff-login: "${BOOKSTORE_STAFF_LOGIN:}"
+    staff-password: "${BOOKSTORE_STAFF_PASSWORD:}"

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1d1d1f"><meta name="description" content="浏览真实出版的图书，查询库存，管理您的订单与账户。">
+  <title>阅享书店 · 网上书店</title>
+  <link rel="preload" href="/assets/readings/ec96a33e4cb4e35dbe4d.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/readings/sofia.css"><link rel="stylesheet" href="/assets/readings/core.css">
+
+</head>
+<body>
+<noscript>请启用浏览器脚本功能以使用图书查询、登录和订购服务。</noscript>
+<a class="skip-link" href="#main-content">跳转至主要内容</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-defs" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 6 6"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.5" fill="currentColor" stroke="none"/><path d="M4.5 21v-3a7.5 7.5 0 0 1 15 0v3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 28 28"><path d="M2 8h24l-4 17H6L2 8Z"/><path d="M9 8V6a5 5 0 0 1 10 0v2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M1 4h22M1 12h22M1 20h22"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m3 3 18 18M21 3 3 21"/></symbol>
+</defs></svg>
+<div class="announcement-bar member-bar text-center">
+ <div class="container"><p><span id="member-join"><span id="member-intro">加入 阅享书店，开启你的阅读旅程。</span> <button type="button" class="text-button" data-auth-mode="login">登录</button> 或 <button type="button" class="text-button" data-auth-mode="register">免费注册</button></span><span id="member-welcome" hidden></span></p></div>
+</div>
+<div class="site-top">
+ <div class="announcement-bar notice site-notice text-center"><div class="container"><p>按书名、作者或 国际标准书号 找到下一本好书。库存不足时也可提交订购，<button class="text-button" type="button" data-view-button="inquiries" data-auth-required="CUSTOMER">向我们询价</button>。</p></div></div>
+ <header class="store-header"><div class="container header-inner">
+  <a class="header-logo wordmark" href="#/home" aria-label="阅享书店 首页"><span class="chinese-wordmark">阅享书店</span></a>
+  <nav class="desktop-navigation" aria-label="图书导航">
+   <details class="mega"><summary>图书</summary><div class="mega-menu"><div class="container mega-grid">
+    <div class="mega-categories"><p class="eyebrow">按分类探索</p><div class="mega-category-grid" data-category-links></div></div>
+    <div><p class="eyebrow">按作者探索</p><a href="#/books?author=余华">余华</a><a href="#/books?author=刘慈欣">刘慈欣</a><a href="#/books?author=鲁迅">鲁迅</a><a href="#/books?author=沈从文">沈从文</a><p class="serif category-nav-note">在不同的领域，发现新的阅读乐趣。</p></div>
+   </div></div></details>
+   <a href="#/books?keyword=文学小说&fuzzy=false">文学</a><a href="#/books?keyword=历史文化&fuzzy=false">历史文化</a><a href="#/books?keyword=科学科普&fuzzy=false">科学</a><a href="#/books?keyword=计算机技术&fuzzy=false">计算机</a>
+   <span class="nav-divider"></span><button type="button" id="workspace-open">我的书店</button>
+  </nav>
+  <div class="header-tools">
+   <button class="icon-button" type="button" id="search-open" aria-label="搜索图书" aria-expanded="false"><svg class="icon"><use href="#i-search"/></svg></button>
+   <button class="icon-button account-icon" type="button" id="login-open" aria-label="登录或注册"><svg class="icon"><use href="#i-person"/></svg></button>
+   <button class="icon-button account-icon" type="button" id="account-open" aria-label="我的账户" hidden><svg class="icon"><use href="#i-person"/></svg></button>
+   <button class="icon-button cart-icon" type="button" id="cart-open" aria-label="购物车，0 本"><svg class="icon"><use href="#i-cart"/></svg><span id="cart-count">0</span></button>
+   <button class="icon-button menu-icon" type="button" id="menu-open" aria-label="打开导航"><svg class="icon"><use href="#i-menu"/></svg></button>
+  </div>
+ </div></header>
+ <div id="quick-search-panel" class="quick-search-panel" hidden><form id="quick-search" class="container quick-search-form">
+  <label class="visually-hidden" for="quick-mode">搜索类型</label><select id="quick-mode" name="mode"><option value="title">书名</option><option value="author">作者</option><option value="bookNo">国际标准书号</option><option value="publisher">出版社</option><option value="keyword">关键词</option></select>
+  <label class="visually-hidden" for="quick-query">搜索内容</label><input id="quick-query" name="query" placeholder="输入书名、作者或 国际标准书号" maxlength="255" required><button type="submit" class="icon-button" aria-label="提交搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+ </form></div>
+</div>
+<div class="session-bar container" id="session-bar" hidden><span id="session-label"></span><button class="text-button" id="logout" type="button" hidden>退出登录</button></div>
+<main id="main-content">
+ <div id="notice" class="toast-message" role="status" aria-live="polite" hidden></div>
+ <section data-view="home" id="view-home">
+  <section class="text-center welcome-header"><div class="container position-relative pt-20 pb-5"><h1>每一本好书，都值得与你相遇</h1><div class="welcome-description"><p class="sub-head">在书页之间，发现新的世界。浏览我们的图书目录，让下一段阅读从这里开始。</p><a href="#/books" class="pill-link">探索所有图书</a></div></div></section>
+  <section class="hero-section container"><div data-view-hero-carousel class="hero-carousel swiper" aria-roledescription="轮播" aria-label="阅读灵感">
+   <div class="swiper-wrapper">
+   <a href="#/books" class="hero-slide swiper-slide chinese-banner banner-peach" data-slide="0"><div class="banner-copy"><p class="banner-kicker">翻开书页，遇见新世界</p><h2>把好书，送给<br>热爱阅读的你</h2><p class="banner-description">从文学与历史，到科学与技术，让每一份好奇都有回响。</p><span class="banner-cta">探索所有图书</span></div><div class="banner-books" aria-hidden="true"><span class="banner-orbit"></span><span class="banner-book banner-book-1"><span>文学</span><small>阅享书店</small></span><span class="banner-book banner-book-2"><span>历史</span><small>阅享书店</small></span><span class="banner-book banner-book-3"><span>科学</span><small>阅享书店</small></span></div></a>
+   <a href="#/books?keyword=文学小说&fuzzy=false" class="hero-slide swiper-slide chinese-banner banner-yellow" data-slide="1"><div class="banner-copy"><p class="banner-kicker">阅读，从好奇开始</p><h2>每一本好书，<br>都有一个新世界</h2><p class="banner-description">走进文字深处，在阅读中发现生活更多的可能。</p><span class="banner-cta">发现文学作品</span></div><div class="banner-books" aria-hidden="true"><span class="banner-orbit"></span><span class="banner-book banner-book-1"><span>故事</span><small>阅享书店</small></span><span class="banner-book banner-book-2"><span>诗意</span><small>阅享书店</small></span><span class="banner-book banner-book-3"><span>远方</span><small>阅享书店</small></span></div></a>
+   <a href="#/books?keyword=文学小说&fuzzy=false" class="hero-slide swiper-slide chinese-banner banner-green" data-slide="2"><div class="banner-copy"><p class="banner-kicker">让故事陪伴每个日常</p><h2>在故事里，遇见<br>更辽阔的生活</h2><p class="banner-description">给自己一段安静的时光，也给想象一个自由生长的地方。</p><span class="banner-cta">打开文学书架</span></div><div class="banner-books" aria-hidden="true"><span class="banner-orbit"></span><span class="banner-book banner-book-1"><span>生活</span><small>阅享书店</small></span><span class="banner-book banner-book-2"><span>想象</span><small>阅享书店</small></span><span class="banner-book banner-book-3"><span>世界</span><small>阅享书店</small></span></div></a>
+   </div>
+   <div class="carousel-controls"><button type="button" data-slide-button="0" aria-label="第 1 张横幅" aria-current="true"></button><button type="button" data-slide-button="1" aria-label="第 2 张横幅"></button><button type="button" data-slide-button="2" aria-label="第 3 张横幅"></button><button type="button" id="carousel-pause" aria-pressed="false" aria-label="暂停横幅轮播">暂停</button></div>
+  </div></section>
+  <section class="browse-section container text-center"><h2>探索书店</h2><div class="browse-grid">
+   <a href="#/books" class="browse-tile tile-blue"><img src="/assets/readings/books-zh.svg" alt="" loading="lazy"><span>全部图书</span></a>
+   <a href="#/books?keyword=文学小说&fuzzy=false" class="browse-tile tile-green"><img src="/assets/readings/fiction-zh.svg" alt="" loading="lazy"><span>文学与小说</span></a>
+   <a href="#/books?keyword=历史文化&fuzzy=false" class="browse-tile tile-beige"><img src="/assets/readings/history-zh.svg" alt="" loading="lazy"><span>历史与文化</span></a>
+  </div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>多元书架</h2><p>从十六个阅读方向，发现你感兴趣的下一本书。</p></div><a href="#/books" class="underlined">查看全部</a></div><div id="home-books" class="shelf-books" aria-live="polite"><p class="empty">正在整理书架…</p></div></div></section>
+  <section class="categories-section container"><div class="shelf-heading"><div><h2>按分类选书</h2><p>循着兴趣，探索不同的阅读方向。</p></div></div><div class="category-grid" data-category-links></div></section>
+  <section class="reading-callout container"><div class="reading-callout-inner"><h2>好书，值得慢慢发现。</h2><p>按书名、作者、出版社或关键词查找，让每一次阅读都从好奇开始。</p><a href="#/books" class="pill-link">寻找下一本好书</a></div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>文学与故事</h2><p>在别人的故事里，看见更广阔的生活。</p></div><a href="#/books?keyword=文学小说&fuzzy=false" class="underlined">查看全部</a></div><div id="home-fiction" class="shelf-books"></div></div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>历史与文化</h2><p>沿着文字，走近时间深处。</p></div><a href="#/books?keyword=历史文化&fuzzy=false" class="underlined">查看全部</a></div><div id="home-history" class="shelf-books"></div></div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>科学与探索</h2><p>从科学发现到自然万象，给好奇心一个新的起点。</p></div><a href="#/books?keyword=科学科普&fuzzy=false" class="underlined">查看全部</a></div><div id="home-science" class="shelf-books"></div></div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>计算机与技术</h2><p>从编程基础到人工智能，持续拓展知识的边界。</p></div><a href="#/books?keyword=计算机技术&fuzzy=false" class="underlined">查看全部</a></div><div id="home-computing" class="shelf-books"></div></div></section>
+  <section class="shelf-section bordered"><div class="container"><div class="shelf-heading"><div><h2>经济与管理</h2><p>理解经济的运行，也看见管理与商业的思考。</p></div><a href="#/books?keyword=经济管理&fuzzy=false" class="underlined">查看全部</a></div><div id="home-business" class="shelf-books"></div></div></section>
+ </section>
+ <section data-view="books" id="view-books" class="container catalog-view" hidden>
+  <div class="page-title"><p class="eyebrow">阅享书店 / 图书目录</p><h1 id="catalog-heading">图书目录</h1><p id="catalog-description">在这里找到你的下一本好书。</p></div>
+  <div class="catalog-layout"><aside class="catalog-filters"><details open id="category-disclosure" class="category-disclosure"><summary>图书分类</summary><nav class="category-sidebar" data-category-links="sidebar" aria-label="图书分类"></nav></details><details open id="filter-disclosure"><summary>筛选图书</summary><form class="stack" id="book-search">
+<label>书名<input id="filter-title" maxlength="255" name="title" placeholder="输入书名"/></label>
+<label>作者<input maxlength="255" name="author" placeholder="输入作者"/></label>
+<label>书号<input maxlength="32" name="bookNo" placeholder="输入完整书号"/></label>
+<label>出版社<input maxlength="255" name="publisher"/></label>
+<label>关键字<input maxlength="100" name="keyword"/></label>
+<label>作者署名顺序<select name="authorOrder"><option value="">不限</option><option value="1">第一作者</option><option value="2">第二作者</option><option value="3">第三作者</option><option value="4">第四作者</option></select></label>
+<label class="checkbox"><input checked="" name="fuzzy" type="checkbox"/>包含关键词匹配</label>
+<div class="form-actions"><button class="primary" type="submit">查询图书</button><button type="reset">清空条件</button></div>
+</form></details></aside><div class="catalog-results"><div class="catalog-toolbar"><p id="results-label" aria-live="polite">正在加载…</p><button type="button" class="text-button" id="filters-clear">清空筛选</button></div><div id="book-list" aria-live="polite"></div></div></div>
+ </section>
+ <section data-view="detail" id="view-detail" class="container detail-view" hidden><div id="book-detail"></div></section>
+ <section data-view="checkout" id="view-checkout" class="container business-view" hidden><div class="page-title"><p class="eyebrow">阅享书店 / 购物车</p><h1>购物车与订购</h1><p>库存不足的图书仍可订购，发货进度可在订单中查看。</p></div><div class="checkout-content" id="checkout-content">
+<div class="section-heading"><h2>确认订购</h2><span class="muted">库存不足的图书也可以订购</span></div>
+<div id="cart"></div>
+<form class="form-grid two" id="order-create">
+<label class="wide">收货地址<input id="order-address" maxlength="512" name="shippingAddress" required=""/></label>
+<input id="order-request" maxlength="64" name="requestNo" pattern="[A-Za-z0-9_-]+" required="" type="hidden"/>
+<div class="form-actions"><button class="primary" type="submit">提交订单</button></div>
+</form>
+<p class="muted">成交价由后端根据当前信用折扣计算。提交失败后，重试可沿用原下单编号。</p>
+</div></section>
+ <nav class="account-nav container" id="business-nav" aria-label="账户与业务导航" hidden><button type="button" data-view-button="books-admin" data-roles="STAFF" hidden>书目维护</button><button type="button" data-view-button="stock" data-roles="STAFF" hidden>库存与入库</button><button type="button" data-view-button="shortages" data-roles="STAFF" hidden>缺书管理</button><button type="button" data-view-button="purchases" data-roles="STAFF" hidden>采购与到货</button>
+  <button type="button" data-view-button="orders" data-roles="CUSTOMER,STAFF" hidden>订单与发货</button><button type="button" data-view-button="account" data-roles="CUSTOMER,STAFF,SUPPLIER" hidden>账户设置</button><button type="button" data-view-button="customers" data-roles="STAFF" hidden>客户与信用</button><button type="button" data-view-button="inquiries" data-roles="CUSTOMER,STAFF" hidden>询价与报价</button><button type="button" data-view-button="suppliers" data-roles="STAFF" hidden>供书商管理</button><button type="button" data-view-button="catalog" data-roles="SUPPLIER" hidden>我的供书目录</button>
+ </nav>
+ <section class="business-view container" data-view="orders" hidden="" id="view-orders"><div class="page-title"><p class="eyebrow">阅享书店 / 订单与发货</p><h1>订单与发货</h1></div>
+<div class="panel">
+<div class="section-heading"><h2>订单列表</h2><button id="orders-refresh" type="button">刷新订单</button></div>
+<div id="order-list"></div>
+</div>
+<div class="panel" hidden="" id="order-detail-panel"><h2>订单详情</h2><div id="order-detail"></div></div>
+<div class="panel" hidden="" id="shipment-panel">
+<h2>分批备货与扣款</h2>
+<p class="muted">填写本批数量。提交成功后会扣款、扣库存，随后可在订单详情确认交运。</p>
+<form id="shipment-create">
+<label>发货业务编号<input id="shipment-request" maxlength="64" name="requestNo" pattern="[A-Za-z0-9_-]+" required=""/></label>
+<div id="shipment-lines"></div>
+<button class="primary" type="submit">备货并扣款</button>
+</form>
+</div>
+</section>
+<section class="business-view container" data-view="account" hidden="" id="view-account"><div class="page-title"><p class="eyebrow">阅享书店 / 我的账户</p><h1>我的账户</h1></div>
+<div class="panel"><div class="section-heading"><h2>我的账户</h2><button id="account-refresh" type="button">刷新账户</button></div><div class="facts" id="account-summary"></div></div>
+<div class="columns">
+<div class="panel" data-roles="CUSTOMER"><h2>修改个人资料</h2>
+<form class="stack" id="profile-form">
+<label>名称<input maxlength="120" name="name" required=""/></label>
+<label>地址<input maxlength="512" name="address" required=""/></label>
+<label>邮箱<input maxlength="254" name="email" type="email"/></label>
+<button class="primary" type="submit">保存资料</button>
+</form>
+</div>
+<div class="panel"><h2>修改密码</h2>
+<form class="stack" id="password-form">
+<label>原密码<input autocomplete="current-password" maxlength="128" name="oldPassword" required="" type="password"/></label>
+<label>新密码<input autocomplete="new-password" maxlength="128" minlength="12" name="newPassword" required="" type="password"/></label>
+<p class="muted">新密码为 12～128 个字符，修改后需重新登录。</p>
+<button type="submit">更新密码</button>
+</form>
+</div>
+</div>
+<div class="panel" data-roles="CUSTOMER"><h2>余额变动记录</h2><div id="account-entries"></div></div>
+</section>
+<section class="business-view container" data-view="customers" hidden="" id="view-customers"><div class="page-title"><p class="eyebrow">阅享书店 / 客户与信用</p><h1>客户与信用</h1></div>
+<div class="panel"><div class="section-heading"><h2>客户列表</h2><button id="customers-refresh" type="button">刷新客户</button></div><div id="customer-list"></div></div>
+<p class="selected" id="selected-customer">请从列表选择一位客户。</p>
+<div class="columns">
+<div class="panel"><h2>确认收款入账</h2>
+<form class="stack" id="deposit-form">
+<label>收款凭证号<input maxlength="64" name="receiptNo" pattern="[A-Za-z0-9_-]+" placeholder="字母、数字、下划线或短横线" required=""/></label>
+<label>已收金额（元）<input max="999999999999.99" min="0.01" name="amount" required="" step="0.01" type="number"/></label>
+<button class="primary" type="submit">确认入账</button>
+</form>
+</div>
+<div class="panel"><h2>调整信用</h2>
+<form class="stack" id="credit-form">
+<label>信用等级<select id="credit-grade" name="gradeNo"><option value="1">一级 · 9 折 · 不透支</option><option value="2">二级 · 8.5 折 · 不透支</option><option value="3">三级 · 8.5 折 · 有限透支</option><option value="4">四级 · 8 折 · 有限透支</option><option value="5">五级 · 7.5 折 · 不限额透支</option></select></label>
+<label>透支额度（元）<input disabled="" id="credit-limit" max="999999999999.99" min="0" name="creditLimit" step="0.01" type="number"/></label>
+<button type="submit">保存信用设置</button>
+</form>
+</div>
+</div>
+</section>
+<section class="business-view container" data-view="inquiries" hidden="" id="view-inquiries"><div class="page-title"><p class="eyebrow">阅享书店 / 询价与报价</p><h1>询价与报价</h1></div>
+<div class="panel" data-roles="CUSTOMER" hidden=""><h2>登记询价</h2>
+<form class="form-grid" id="inquiry-create">
+<label>书号<input maxlength="32" name="bookNo"/></label>
+<label>书名<input maxlength="255" name="title"/></label>
+<label>需求数量<input max="1000000" min="1" name="quantity" required="" type="number" value="1"/></label>
+<div class="form-actions"><button class="primary" type="submit">提交询价</button></div>
+</form><p class="muted">书号和书名至少填写一项。</p>
+</div>
+<div class="panel"><div class="section-heading"><h2>询价记录</h2><button id="inquiries-refresh" type="button">刷新记录</button></div><div id="inquiry-list"></div></div>
+<div class="panel" data-roles="STAFF" hidden=""><h2>答复顾客</h2>
+<form class="form-grid two" id="inquiry-reply">
+<label>询价编号<input id="inquiry-id" min="1" name="id" readonly="" required="" type="number"/></label>
+<label>报价单价（可选）<input max="999999999999.99" min="0" name="unitPrice" step="0.01" type="number"/></label>
+<label class="wide">答复内容<textarea maxlength="1000" name="text" required="" rows="3"></textarea></label>
+<button class="primary" type="submit">保存答复</button>
+</form>
+</div>
+</section>
+<section class="business-view container" data-view="suppliers" hidden="" id="view-suppliers"><div class="page-title"><p class="eyebrow">阅享书店 / 供书商管理</p><h1>供书商管理</h1></div>
+<div class="panel"><div class="section-heading"><h2>供书商列表</h2><button id="suppliers-refresh" type="button">刷新列表</button></div><div id="supplier-list"></div></div>
+<div class="columns">
+<div class="panel"><h2>新建供书商账号</h2>
+<form class="stack" id="supplier-create">
+<label>供书商名称<input maxlength="200" name="name" required=""/></label>
+<label>联系方式<input maxlength="255" name="contactInfo"/></label>
+<label>登录账号<input autocomplete="off" maxlength="64" name="loginId" required=""/></label>
+<label>初始密码<input autocomplete="new-password" maxlength="128" minlength="12" name="password" required="" type="password"/></label>
+<button class="primary" type="submit">创建供书商</button>
+</form>
+</div>
+<div class="panel"><h2>维护供书信息</h2>
+<form class="stack" id="supplier-update">
+<label>供书商编号<input id="supplier-id" name="id" readonly="" required="" type="number"/></label>
+<label>名称<input maxlength="200" name="name" required=""/></label>
+<label>联系方式<input maxlength="255" name="contactInfo"/></label>
+<button type="submit">保存基本信息</button>
+</form>
+<hr/>
+<form class="stack" id="supplier-match">
+<label>供应商书号<input maxlength="64" name="supplierBookNo" required=""/></label>
+<label>对应书店书号<input maxlength="32" name="bookNo" required=""/></label>
+<button type="submit">匹配到书店目录</button>
+</form>
+</div>
+</div>
+<div class="panel"><h2 id="supplier-catalog-title">已发布的供书目录</h2><div id="supplier-published"></div></div>
+</section>
+<section class="business-view container" data-view="catalog" hidden="" id="view-catalog"><div class="page-title"><p class="eyebrow">阅享书店 / 我的供书目录</p><h1>我的供书目录</h1></div>
+<div class="panel"><div class="section-heading"><h2>我的供书目录</h2><button id="catalog-refresh" type="button">刷新目录</button></div><div id="catalog-list"></div></div>
+<div class="panel"><h2>发布或更新书目</h2>
+<form class="form-grid" id="catalog-form">
+<label>供应商书号<input maxlength="64" name="supplierBookNo" required=""/></label>
+<label>书名<input maxlength="255" name="title" required=""/></label>
+<label>出版社<input maxlength="200" name="publisherName"/></label>
+<label>供货单价（元）<input max="999999999999.99" min="0" name="offerPrice" step="0.01" type="number"/></label>
+<label>可供数量<input max="2147483647" min="0" name="availableQty" step="1" type="number"/></label>
+<label class="checkbox"><input checked="" name="published" type="checkbox"/>发布到供书目录</label>
+<div class="form-actions"><button class="primary" type="submit">保存书目</button><button type="reset">清空表单</button></div>
+</form>
+</div>
+</section>
+
+<section class="business-view container" data-view="books-admin" id="view-books-admin" hidden>
+ <div class="page-title"><p class="eyebrow">阅享书店 / 书目维护</p><h1>把好书带进书店</h1><p>维护书籍资料与套书组成，库存通过入库和发货更新。</p></div>
+ <div class="panel"><div class="section-heading"><h2>供书目录</h2><button type="button" id="book-new">建立新书目</button></div>
+ <form id="staff-book-search" class="form-actions"><label>查找书目<input id="staff-book-query" name="q" maxlength="255" placeholder="书名或书号"></label><button type="submit">查询</button></form><div id="staff-book-list"></div></div>
+ <div class="panel"><h2 id="book-editor-heading">建立新书目</h2><p class="muted">同名作者请从候选项选择具体编号。书号创建后不能修改；套书按整套出入库。</p>
+ <form id="book-maintain" class="form-grid two">
+ <label>书号<input id="maintain-no" name="bookNo" required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{0,31}"></label>
+ <label>书名<input name="title" required maxlength="255"></label>
+ <label>出版社<input name="publisherName" required maxlength="200" list="ops-publishers"></label>
+ <label>当前定价（元）<input name="price" required type="number" min="0" max="99999999.99" step="0.01"></label>
+ <label>图书类型<select name="bookType"><option value="SINGLE">单册书</option><option value="SET">套书 / 丛书</option></select></label>
+ <label>第一作者<input name="author1" required maxlength="130" list="ops-authors"></label>
+ <label>第二作者<input name="author2" maxlength="130" list="ops-authors"></label><label>第三作者<input name="author3" maxlength="130" list="ops-authors"></label><label>第四作者<input name="author4" maxlength="130" list="ops-authors"></label>
+ <label>封面地址（可选）<input name="coverUrl" maxlength="1024" placeholder="https://…"></label>
+ <label>关键字（每行一个，最多十个）<textarea name="keywords" rows="4"></textarea></label>
+ <label>分册名称（套书至少两册，每行一册）<textarea name="volumes" rows="4"></textarea></label>
+ <label class="wide">章节目录（可选）<textarea name="contents" rows="5" maxlength="60000"></textarea></label>
+ <div class="form-actions wide"><button type="submit" class="primary">保存书目</button></div></form><datalist id="ops-authors"></datalist><datalist id="ops-publishers"></datalist></div>
+</section>
+<section class="business-view container" data-view="stock" id="view-stock" hidden>
+ <div class="page-title"><p class="eyebrow">阅享书店 / 库存与入库</p><h1>每一本入库，都有记录</h1><p>套书数量以整套计算。采购到货请在对应采购单登记。</p></div>
+ <div class="operations-grid"><div class="panel"><h2>普通入库</h2><p class="muted">可一次录入多种书籍，整批同时完成。</p><form id="manual-receipt"><div class="receipt-line receipt-labels" aria-hidden="true"><span>完整书号</span><span>入库数量</span><span></span></div><div id="manual-receipt-lines"></div><div class="form-actions"><button id="receipt-add-line" type="button">添加书籍</button><button type="submit" class="primary">确认本批入库</button></div></form></div>
+ <div class="panel"><h2>最低库存</h2><p class="muted">库存严格低于阈值时登记缺书。设为 0 关闭自动登记，人工需求仍会保留。</p><form class="stack" id="policy-form"><label>最低库存数量<input type="number" name="minStockQty" required min="0" max="1000000" step="1"></label><button type="submit">保存并检查全部书目</button></form></div></div>
+ <div class="panel"><div class="section-heading"><h2>入库凭证</h2><button type="button" id="stock-refresh">刷新库存</button></div><div id="receipt-list"></div></div>
+ <div class="panel" id="receipt-details" hidden><h2 id="receipt-heading">入库明细</h2><div id="receipt-items"></div></div>
+ <div class="panel"><h2>库存流水</h2><form class="form-actions" id="movement-search"><label>按书号筛选<input id="movement-book" name="bookNo" maxlength="32" placeholder="留空查看全部"></label><button type="submit">查询流水</button></form><p class="muted" id="movement-caption"></p><div id="movement-list"></div></div>
+</section>
+<section class="business-view container" data-view="shortages" id="view-shortages" hidden>
+ <div class="page-title"><p class="eyebrow">阅享书店 / 缺书管理</p><h1>让阅读的期待，有着落</h1><p id="shortage-policy-label"></p></div>
+ <div class="panel"><div class="section-heading"><h2>缺书记录</h2><button id="shortages-refresh" type="button">刷新缺书</button></div>
+ <label class="inline-filter">记录范围<select id="shortage-filter"><option value="ALL">全部记录</option><option value="PENDING">待处理</option><option value="PURCHASING">采购中</option><option value="RESOLVED">已解决</option><option value="CANCELLED">已取消</option></select></label><div id="shortage-list"></div></div>
+ <div class="operations-grid"><div class="panel"><div class="section-heading"><h2 id="shortage-editor-heading">人工缺书登记</h2><button type="button" id="shortage-new">新登记</button></div>
+ <form id="shortage-form" class="stack"><label>完整书号<input name="bookNo" required maxlength="32"></label><label>待补数量<input name="quantity" type="number" min="1" max="1000000" step="1" required></label><label>首选供书商<select id="shortage-supplier" name="supplierId"></select></label><button class="primary" type="submit">保存缺书记录</button></form><p class="muted">新登记会累加人工需求；修改时填写剩余总量。取消人工需求会保留仍存在的低库存记录。</p></div>
+ <div class="panel"><h2>生成采购单</h2><p class="muted">从缺书列表加入书籍，每张采购单选择一家供书商。到货前如需停止采购，可关闭采购单。</p>
+ <form id="purchase-create" class="stack"><div id="po-selection"></div><label>本单供书商<select id="po-supplier" name="supplierId" required></select></label><button type="submit" class="primary">创建采购单</button></form></div></div>
+</section>
+<section class="business-view container" data-view="purchases" id="view-purchases" hidden>
+ <div class="page-title"><p class="eyebrow">阅享书店 / 采购与到货</p><h1>好书正在来的路上</h1><p>按本批实际到货数量登记，支持分批入库。</p></div>
+ <div class="panel"><div class="section-heading"><h2>采购单</h2><button type="button" id="purchases-refresh">刷新采购</button></div><label class="inline-filter">采购状态<select id="purchase-filter"><option value="">全部采购单</option><option value="OPEN">待到货</option><option value="PARTIAL">部分到货</option><option value="RECEIVED">全部到货</option><option value="CLOSED">已关闭</option></select></label><div id="purchase-list"></div></div>
+ <div class="panel" id="purchase-details" hidden><h2 id="purchase-heading">采购明细</h2><p class="muted">只填写这一次实际收到的数量，未到货书籍填 0。关闭采购单会保留已到货记录，并停止接收剩余数量。</p><form id="arrival-form" class="stack"><div id="arrival-lines"></div><div class="form-actions"><button type="submit" class="primary" id="arrival-submit">确认本批到货</button><button type="button" id="purchase-close">关闭剩余采购</button></div></form></div>
+</section>
+ <pre id="last-result" hidden></pre>
+</main>
+<section class="footer-search"><div class="container"><div><h2>正在寻找某一本书？</h2><p>一本正在寻找的书，一位想再读的作者。</p><form id="footer-search-form" class="footer-search-form"><label class="visually-hidden" for="footer-query">搜索书名</label><input id="footer-query" name="query" placeholder="输入书名、作者或 国际标准书号" required maxlength="255"><select name="mode" aria-label="搜索类型"><option value="title">书名</option><option value="author">作者</option><option value="bookNo">国际标准书号</option></select><button class="icon-button" type="submit" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button></form></div><img src="/assets/readings/books-zh.svg" alt="" loading="lazy"></div></section>
+<footer class="store-footer"><div class="container"><div class="footer-grid"><div><a class="wordmark" href="#/home">阅享书店</a><p class="serif">每一次翻页，<br>都是一个新的开始。</p></div><div><h3>探索书目</h3><a href="#/books">所有图书</a><a href="#/books?keyword=文学小说&fuzzy=false">文学与小说</a><a href="#/books?keyword=历史文化&fuzzy=false">历史与文化</a><a href="#/books?keyword=计算机技术&fuzzy=false">计算机与技术</a></div><div><h3>我的阅读</h3><button type="button" data-view-button="orders" data-auth-required="CUSTOMER,STAFF">订单与发货</button><button type="button" data-view-button="account" data-auth-required="CUSTOMER,STAFF,SUPPLIER">账户设置</button><button type="button" data-view-button="inquiries" data-auth-required="CUSTOMER,STAFF">图书询价</button><button type="button" data-open-cart>购物车</button></div><div><h3>书店业务</h3><button type="button" data-view-button="books-admin" data-roles="STAFF" hidden>书目维护</button><button type="button" data-view-button="stock" data-roles="STAFF" hidden>库存与入库</button><button type="button" data-view-button="shortages" data-roles="STAFF" hidden>缺书管理</button><button type="button" data-view-button="purchases" data-roles="STAFF" hidden>采购与到货</button><button type="button" data-view-button="customers" data-auth-required="STAFF">客户与信用</button><button type="button" data-view-button="suppliers" data-auth-required="STAFF">供书商管理</button><button type="button" data-view-button="catalog" data-auth-required="SUPPLIER">供应商目录</button></div></div><div class="footer-bottom"><span>图书价格以人民币计价</span><span>阅享书店 · 让阅读成为日常</span></div></div></footer>
+<dialog id="auth-dialog" class="drawer auth-drawer" aria-labelledby="auth-heading"><button type="button" class="drawer-close icon-button" data-close-dialog="auth-dialog" aria-label="关闭登录窗口"><svg class="icon"><use href="#i-close"/></svg></button><h2 id="auth-heading">登录阅享书店</h2><img id="auth-illustration" class="auth-illustration" src="/assets/readings/login-zh.svg" alt=""><p id="auth-message" role="status" aria-live="polite">使用你的顾客、店员或供书商账号登录。</p><form class="stack drawer-form" id="login-form">
+<label>登录账号<input autocomplete="username" maxlength="64" name="username" required=""/></label>
+<label>密码<input autocomplete="current-password" maxlength="128" name="password" required="" type="password"/></label>
+<button class="primary" type="submit">登录</button>
+</form> <form class="stack drawer-form" hidden="" id="register-form">
+<label>登录账号<input autocomplete="username" maxlength="64" name="loginId" required=""/></label>
+<label>密码<input autocomplete="new-password" maxlength="128" minlength="12" name="password" required="" type="password"/></label>
+<label>名称<input autocomplete="name" maxlength="120" name="name" required=""/></label>
+<label>地址<input autocomplete="street-address" maxlength="512" name="address" required=""/></label>
+<label>邮箱（可选）<input autocomplete="email" maxlength="254" name="email" type="email"/></label>
+<button class="primary" type="submit">注册顾客</button>
+</form><div class="auth-switch"><p id="auth-switch-description">还没有账号？</p><button type="button" id="auth-switch" class="pill-link">免费注册</button></div></dialog>
+<dialog id="cart-dialog" class="drawer cart-drawer" aria-labelledby="cart-heading"><button type="button" class="drawer-close icon-button" data-close-dialog="cart-dialog" aria-label="关闭购物车"><svg class="icon"><use href="#i-close"/></svg></button><h2 id="cart-heading">购物车 <span id="drawer-cart-count">(0)</span></h2><div id="mini-cart"></div><div class="cart-summary"><div><strong>图书定价小计</strong><strong id="cart-subtotal">¥0.00</strong></div><p id="cart-discount-note">登录后按你的信用等级计算成交折扣。</p><button type="button" id="checkout-open" class="primary">查看购物车并订购</button><button type="button" id="cart-continue" class="text-button">继续选书</button></div></dialog>
+<dialog id="menu-dialog" class="drawer menu-drawer" aria-labelledby="menu-heading"><button type="button" class="drawer-close icon-button" data-close-dialog="menu-dialog" aria-label="关闭导航"><svg class="icon"><use href="#i-close"/></svg></button><h2 id="menu-heading">阅享书店</h2><a href="#/home">首页</a><a href="#/books">所有图书</a><div class="menu-category-grid" data-category-links></div><button type="button" data-view-button="books-admin" data-roles="STAFF" hidden>书目维护</button><button type="button" data-view-button="stock" data-roles="STAFF" hidden>库存与入库</button><button type="button" data-view-button="shortages" data-roles="STAFF" hidden>缺书管理</button><button type="button" data-view-button="purchases" data-roles="STAFF" hidden>采购与到货</button><button type="button" data-view-button="orders" data-auth-required="CUSTOMER,STAFF">订单与发货</button><button type="button" data-view-button="account" data-auth-required="CUSTOMER,STAFF,SUPPLIER">我的账户</button><button type="button" data-view-button="customers" data-roles="STAFF" hidden>客户与信用</button><button type="button" data-view-button="suppliers" data-roles="STAFF" hidden>供书商管理</button><button type="button" data-view-button="catalog" data-roles="SUPPLIER" hidden>我的供书目录</button><button type="button" data-view-button="inquiries" data-auth-required="CUSTOMER,STAFF">图书询价</button></dialog>
+</body></html>

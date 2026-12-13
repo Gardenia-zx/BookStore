@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-11",
+  "database": "bookstore",
+  "books_before": 300,
+  "books_after": 763,
+  "added_books": 463,
+  "categories": 16,
+  "subcategories": 37,
+  "distribution": {
+    "历史文化": 112,
+    "哲学心理": 40,
+    "天文地理": 40,
+    "少儿读物": 20,
+    "工程技术": 40,
+    "教育成长": 40,
+    "数理化学": 40,
+    "文学小说": 95,
+    "生命科学": 40,
+    "生活健康": 40,
+    "社会法律": 40,
+    "科学科普": 40,
+    "经济管理": 40,
+    "艺术设计": 40,
+    "计算机技术": 40,
+    "语言学习": 56
+  },
+  "existing_business_rows": "preserved; before/after snapshots compared",
+  "existing_stock_prices_and_book_rows": "unchanged",
+  "existing_stock_movements": "preserved",
+  "repeat_import": "passed; all observed rows unchanged on second run",
+  "inventory_ledger_mismatches": 0,
+  "backup": "backups/bookstore-before-category-balance-20261211.sql",
+  "catalog_sha256": "8db22a4aaf0ac54277fdddf0f563ae51efce0aed034c3673c41915d345d9a321",
+  "api_checks": {
+    "catalog_pagination": 763,
+    "unique_books": 763,
+    "all_16_category_counts_match_manifest": true,
+    "frontend_proxy_science_books": 40
+  },
+  "format_review": "An unreferenced newly imported series with unverified volume composition was replaced atomically by a verified single volume.",
+  "browser_checks": [
+    "16 featured books from 16 different categories",
+    "16 home category links",
+    "6 initialized responsive Swiper shelves",
+    "desktop category menu opens by keyboard",
+    "science category has 20 results on the first page and correct selected sidebar",
+    "390px menus expose all 16 categories",
+    "mobile life-science category navigation and filter disclosure",
+    "no horizontal overflow at 390px and 1024px",
+    "no browser console errors"
+  ],
+  "frontend_checks": "npm test and npm run build passed",
+  "bibliographic_sources": {
+    "science_publisher": 459,
+    "xinhua_bookstore": 4
+  }
+}

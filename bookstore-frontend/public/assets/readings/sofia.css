@@ -1,0 +1,61 @@
+/*
+ * The Typekit service used to deliver this font or fonts for use on websites
+ * is provided by Adobe and is subject to these Terms of Use
+ * http://www.adobe.com/products/eulas/tou_typekit. For font license
+ * information, see the list below.
+ *
+ * sofia-pro:
+ *   - http://typekit.com/eulas/00000000000000007735f999
+ *   - http://typekit.com/eulas/00000000000000007735f993
+ *   - http://typekit.com/eulas/00000000000000007735f992
+ *   - http://typekit.com/eulas/00000000000000007735f99b
+ *   - http://typekit.com/eulas/00000000000000007735f98d
+ *   - http://typekit.com/eulas/00000000000000007735f98c
+ *   - http://typekit.com/eulas/00000000000000007735f99a
+ *   - http://typekit.com/eulas/00000000000000007735f994
+ *
+ * © 2009-2026 Adobe Systems Incorporated. All Rights Reserved.
+ */
+/*{"last_published":"2026-07-17 05:50:14 UTC"}*/
+
+
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-0.woff2") format("woff2");
+font-display:swap;font-style:normal;font-weight:700;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-1.woff2") format("woff2");
+font-display:swap;font-style:italic;font-weight:700;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-2.woff2") format("woff2");
+font-display:swap;font-style:normal;font-weight:500;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-3.woff2") format("woff2");
+font-display:swap;font-style:italic;font-weight:500;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-4.woff2") format("woff2");
+font-display:swap;font-style:normal;font-weight:400;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-5.woff2") format("woff2");
+font-display:swap;font-style:italic;font-weight:400;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-6.woff2") format("woff2");
+font-display:swap;font-style:normal;font-weight:600;font-stretch:normal;
+}
+@font-face {
+font-family:"sofia-pro";
+src:url("/assets/readings/sofia-pro-7.woff2") format("woff2");
+font-display:swap;font-style:italic;font-weight:600;font-stretch:normal;
+}

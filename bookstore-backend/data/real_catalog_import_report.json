@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "database": "bookstore",
+  "books": 300,
+  "authors": 311,
+  "publishers": 140,
+  "preserved_orders": 6,
+  "preserved_shipments": 1,
+  "preserved_existing_stock_movements": 10,
+  "existing_balances_and_transaction_amounts": "unchanged",
+  "legacy_stock_quantities": "preserved",
+  "inventory_ledger_mismatches": 0,
+  "repeat_import": "passed",
+  "api_checks": [
+    "300 unique books across pages",
+    "author search",
+    "fuzzy title search",
+    "fourth author search",
+    "three set volumes",
+    "page HTTP 200"
+  ],
+  "sql_generation": "deterministic",
+  "catalog_sha256": "63fbbe0cdf684f14c9dec6b01c2f8bb52bd360e06be8ff3a464d90f08ec8b228",
+  "backup": "backups/bookstore-before-real-catalog-20261210-111846.sql"
+}

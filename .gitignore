@@ -1,0 +1,66 @@
+# 当前工作区包含其他课程资料，只发布书店项目。
+# 新增根目录文件时，请在这里添加对应例外。
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/THIRD_PARTY_NOTICES.md
+!/bookstore-backend/
+!/bookstore-frontend/
+!/bookstore_lab15.sql
+!/bookstore_customer_orders.sql
+!/bookstore_procurement.sql
+!/bookstore_operations.sql
+!/bookstore_local_accounts.sql
+!/bookstore_real_catalog.sql
+
+# 本机配置与凭据；仅发布不含密码的示例。
+.env
+.env.*
+!.env.example
+**/application-local.yml
+**/application-local.yaml
+**/application-*.local.yml
+**/application-*.local.yaml
+/bookstore-backend/src/main/resources/application.yml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# 编译产物、依赖与缓存。
+**/target/
+**/target-operations/
+**/dist/
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.sass-cache/
+**/.cache/
+
+# 数据库备份、临时验收实例与运行记录。
+**/backups/
+/bookstore-smoke-*/
+*.log
+*.pid
+*.out
+*.err
+*.sql.gz
+*.sql.zip
+*.dump
+
+# 编辑器和操作系统文件。
+**/.idea/
+**/.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
