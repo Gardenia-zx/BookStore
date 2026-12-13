@@ -22,7 +22,7 @@
 
 新书的库存和供货报价用于本地业务测试，出版资料来自公开书目；定价对应来源中的具体版本，不是实时零售折扣价。未核实的封面和章节目录留空。修改 JSON 后，可运行 `python scripts/generate_real_catalog.py` 重新生成导入 SQL，再用 `python scripts/check_real_catalog.py` 核对书目与前端分类注册表。本次新增 463 种书目，分类分布与数据保留验证见 [分类扩充报告](data/catalog_balance_report.json)。
 
-首次从空库安装时，在三个建表脚本及增量脚本 `../bookstore_operations.sql`、`../bookstore_business_views.sql` 后依次执行 `../bookstore_local_accounts.sql`、`../bookstore_real_catalog.sql`。旧的 `bookstore_demo_data.sql` 已停用，不再插入虚构书籍。本次迁移前的数据库备份保存在 `data/backups/`，该目录已加入 Git 忽略规则。
+首次从空库安装时，在三个建表脚本及增量脚本 `../bookstore_operations.sql`、`../bookstore_business_views.sql`、`../bookstore_performance.sql` 后依次执行 `../bookstore_local_accounts.sql`、`../bookstore_real_catalog.sql`。旧的 `bookstore_demo_data.sql` 已停用，不再插入虚构书籍。本次迁移前的数据库备份保存在 `data/backups/`，该目录已加入 Git 忽略规则。
 
 ## 本地测试账号
 
@@ -54,7 +54,7 @@
 
 ## 本地启动
 
-1. 空库依次执行上级目录的 `bookstore_lab15.sql`、`bookstore_customer_orders.sql`、`bookstore_procurement.sql`、`bookstore_operations.sql`、`bookstore_business_views.sql`。已有基础数据库只需备份后依次执行后两个增量脚本，不能重新运行前三个建表脚本。增量迁移与操作说明见 [库存采购说明](docs/inventory-procurement.md)。
+1. 空库依次执行上级目录的 `bookstore_lab15.sql`、`bookstore_customer_orders.sql`、`bookstore_procurement.sql`、`bookstore_operations.sql`、`bookstore_business_views.sql`、`bookstore_performance.sql`。已有基础数据库只需备份后依次执行后三个增量脚本，不能重新运行前三个建表脚本。增量迁移与操作说明见 [库存采购说明](docs/inventory-procurement.md)。
 2. 首次获取代码时，将 `src/main/resources/application.yml.example` 复制为 `src/main/resources/application.yml`，再设置本机 MySQL 的用户名和密码。本机配置已被 Git 忽略，数据库密码也可通过 `BOOKSTORE_DB_PASSWORD` 环境变量提供。默认连接 `localhost:3306/bookstore`，用户名默认 `root`，密码需要按本机实际情况填写。环境变量可以覆盖这些设置。
 3. 在本目录用 JDK 17 或以上编译并运行。已有构建产物时，直接执行 `./start.ps1`。脚本默认使用本机 `$env:USERPROFILE\.jdks\ms-17.0.17`，可用 `./start.ps1 -JavaHome '你的 JDK 目录'` 指定其他 JDK 17 或以上版本。它通过完整路径调用 Java，避免系统 PATH 中的 Java 8 被优先选中。
 
@@ -125,4 +125,6 @@ pwsh -File scripts/smoke.ps1 -Java "$env:JAVA_HOME/bin/java.exe"
 
 ## 业务视图
 
-书目、采购明细、缺书概览和订单汇总查询已接入四个 INVOKER 视图，保留原事务锁和写入规则。新增 23 项视图测试，完整隔离验收共 67 项断言。安装、计算口径、可更新性与权限验证见 [业务视图说明](docs/business-views.md)。
+书目、采购明细、缺书概览和订单汇总查询已接入四个 INVOKER 视图，保留原事务锁和写入规则。视图23项与订单分页/索引4项，完整隔离验收共71项断言。安装、计算口径、可更新性与权限验证见 [业务视图说明](docs/business-views.md)。
+
+订单列表采用先过滤分页、再连接按单汇总视图，时间索引支持全局最近订单取数。实测和大OFFSET限制见 [订单查询优化](docs/order-query-optimization.md)。

@@ -131,7 +131,7 @@ try {
         try { Sql 'SELECT 1;' | Out-Null; $dbReady=$true; break } catch {}
     }
     if (-not $dbReady) { throw 'Isolated MySQL could not start' }
-    foreach ($schema in @('bookstore_lab15.sql','bookstore_customer_orders.sql','bookstore_procurement.sql','bookstore_operations.sql','bookstore_business_views.sql')) {
+    foreach ($schema in @('bookstore_lab15.sql','bookstore_customer_orders.sql','bookstore_procurement.sql','bookstore_operations.sql','bookstore_business_views.sql','bookstore_performance.sql')) {
         Sql (Get-Content -LiteralPath $schema -Raw -Encoding utf8) | Out-Null
     }
     Sql @"

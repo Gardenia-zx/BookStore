@@ -65,11 +65,16 @@ public class OrderMapper {
 
     public List<Map<String, Object>> list(Long customerId, String status, int page, int size) {
         return db.jdbc.queryForList("""
-                SELECT o.order_id, o.customer_id, o.ordered_at, o.status, o.shipping_address, o.discount_percent,
+                SELECT p.order_id, p.customer_id, p.ordered_at, p.status, p.shipping_address, p.discount_percent,
                        o.amount,o.ordered_qty,o.prepared_qty,o.dispatched_qty
-                FROM v_order_summary o
-                WHERE (? IS NULL OR o.customer_id = ?) AND (? IS NULL OR o.status = ?)
-                ORDER BY o.ordered_at DESC, o.order_id DESC LIMIT ? OFFSET ?
+                FROM (
+                    SELECT order_id,customer_id,ordered_at,status,shipping_address,discount_percent
+                    FROM customer_order
+                    WHERE (? IS NULL OR customer_id = ?) AND (? IS NULL OR status = ?)
+                    ORDER BY ordered_at DESC,order_id DESC LIMIT ? OFFSET ?
+                ) p
+                JOIN v_order_summary o ON o.order_id=p.order_id
+                ORDER BY p.ordered_at DESC,p.order_id DESC
                 """, customerId, customerId, status, status, size, StoreSupport.offset(page, size));
     }
 

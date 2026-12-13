@@ -42,6 +42,7 @@ BookStore/
 ├── bookstore_procurement.sql   # 缺书与采购基础表
 ├── bookstore_operations.sql    # 增量字段、入库凭证、阈值及触发器
 ├── bookstore_business_views.sql # 四个业务查询视图
+├── bookstore_performance.sql   # 订单查询的时间索引增量脚本
 ├── bookstore_local_accounts.sql # 本地测试账号与初始业务数据
 └── bookstore_real_catalog.sql  # 真实图书目录及初始库存
 ```
@@ -83,12 +84,13 @@ source bookstore_customer_orders.sql;
 source bookstore_procurement.sql;
 source bookstore_operations.sql;
 source bookstore_business_views.sql;
+source bookstore_performance.sql;
 source bookstore_local_accounts.sql;
 source bookstore_real_catalog.sql;
 exit;
 ```
 
-前三个建表脚本用于空库，不能在已经建好的数据库中重复执行。已有本项目基础表时，先备份，再依次执行 `bookstore_operations.sql`、`bookstore_business_views.sql` 做增量升级；具体步骤见 [库存与采购说明](bookstore-backend/docs/inventory-procurement.md)。本地账号与真实书目导入脚本可重复执行，不重置既有余额、库存和历史订单。
+前三个建表脚本用于空库，不能在已经建好的数据库中重复执行。已有本项目基础表时，先备份，再依次执行 `bookstore_operations.sql`、`bookstore_business_views.sql`、`bookstore_performance.sql` 做增量升级；具体步骤见 [库存与采购说明](bookstore-backend/docs/inventory-procurement.md) 和 [订单查询优化](bookstore-backend/docs/order-query-optimization.md)。本地账号与真实书目导入脚本可重复执行，不重置既有余额、库存和历史订单。
 
 ### 3. 启动后端
 
@@ -146,13 +148,14 @@ npm --prefix bookstore-frontend run build
 pwsh -File bookstore-backend/scripts/smoke.ps1 -Java "$env:JAVA_HOME/bin/java.exe"
 ```
 
-脚本创建独立临时 MySQL 数据目录和 Java 进程，执行 **67 项断言（原业务 44 项、视图 23 项）**，包括角色授权、重复请求、库存与余额并发、分批到货、超量拒绝、价格快照和整批回滚，结束后清理临时数据。MySQL 安装位置不同时，可用 `-MysqlBin` 指定其 `bin` 目录。修改书目清单后还可用 Python 运行 `bookstore-backend/scripts/check_real_catalog.py`，检查 ISBN、分类与 SQL 可复现性；迁移备份工具另需 PyYAML。
+脚本创建独立临时 MySQL 数据目录和 Java 进程，执行 **71 项断言（原业务 44 项、视图 23 项、订单分页与索引 4 项）**，包括角色授权、重复请求、库存与余额并发、分批到货、超量拒绝、价格快照、整批回滚和订单分页，结束后清理临时数据。MySQL 安装位置不同时，可用 `-MysqlBin` 指定其 `bin` 目录。修改书目清单后还可用 Python 运行 `bookstore-backend/scripts/check_real_catalog.py`，检查 ISBN、分类与 SQL 可复现性；迁移备份工具另需 PyYAML。
 
 ## 进一步说明
 
 - [后端配置、业务接口与账号说明](bookstore-backend/README.md)
 - [书目、库存、缺书和采购事务设计](bookstore-backend/docs/inventory-procurement.md)
 - [四个业务视图及验证说明](bookstore-backend/docs/business-views.md)
+- [订单查询优化、实测及深分页限制](bookstore-backend/docs/order-query-optimization.md)
 - [前端启动与独立部署](bookstore-frontend/README.md)
 - [页面与接口对应](bookstore-backend/docs/readings-frontend.md)
 - [真实图书数据来源](bookstore-backend/data/README.md)

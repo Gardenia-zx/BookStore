@@ -68,6 +68,7 @@ LEFT JOIN (
 
 -- 一订单一行。订购与发货分别聚合后连接，分批发货不会倍增订单金额。
 -- READY已扣库存，计入prepared_qty；只有DISPATCHED计入dispatched_qty。
+-- 每个订单分别聚合，配合Mapper先分页，避免先物化全库明细汇总。
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW v_order_summary AS
 SELECT o.order_id, o.customer_id, o.request_no, o.status,
        o.shipping_address, o.discount_percent, o.ordered_at,
@@ -76,19 +77,20 @@ SELECT o.order_id, o.customer_id, o.request_no, o.status,
        COALESCE(s.prepared_qty,0) AS prepared_qty,
        COALESCE(s.dispatched_qty,0) AS dispatched_qty
 FROM customer_order AS o
-LEFT JOIN (
-    SELECT order_id, SUM(ordered_qty*sale_unit_price) AS amount,
-           SUM(ordered_qty) AS ordered_qty
-    FROM customer_order_item
-    GROUP BY order_id
-) AS i ON i.order_id=o.order_id
-LEFT JOIN (
-    SELECT si.order_id, SUM(-m.qty_change) AS prepared_qty,
+LEFT JOIN LATERAL (
+    SELECT SUM(oi.ordered_qty*oi.sale_unit_price) AS amount,
+           SUM(oi.ordered_qty) AS ordered_qty
+    FROM customer_order_item AS oi
+    WHERE oi.order_id=o.order_id
+) AS i ON TRUE
+LEFT JOIN LATERAL (
+    SELECT SUM(-m.qty_change) AS prepared_qty,
            SUM(CASE WHEN sh.status='DISPATCHED' THEN -m.qty_change ELSE 0 END) AS dispatched_qty
     FROM shipment_item AS si
     JOIN shipment AS sh ON sh.order_id=si.order_id AND sh.shipment_no=si.shipment_no
     JOIN stock_movement AS m ON m.movement_id=si.movement_id
-    GROUP BY si.order_id
-) AS s ON s.order_id=o.order_id;
+    WHERE si.order_id=o.order_id
+) AS s ON TRUE;
 
 INSERT IGNORE INTO schema_migration(version) VALUES('20261213-bookstore-business-views-v1');
+INSERT IGNORE INTO schema_migration(version) VALUES('20261213-bookstore-order-summary-v2');

@@ -101,3 +101,31 @@ try {
 $beforeViews=Sql "USE bookstore; SELECT CONCAT((SELECT SUM(stock_qty) FROM book),':',(SELECT SUM(balance) FROM customer),':',(SELECT COUNT(*) FROM stock_movement));"
 Sql (Get-Content -LiteralPath (Join-Path $root 'bookstore_business_views.sql') -Raw -Encoding utf8) | Out-Null
 Check ((Sql "USE bookstore; SELECT CONCAT((SELECT SUM(stock_qty) FROM book),':',(SELECT SUM(balance) FROM customer),':',(SELECT COUNT(*) FROM stock_movement));") -eq $beforeViews) 'repeated view migration preserves inventory, balances and ledger rows'
+
+
+# P1: tied timestamps across multiple pages, historical aggregates and filter-before-pagination.
+$pageBuyer=Buyer 'performance_page_customer'
+Sql @"
+USE bookstore;
+INSERT INTO customer_order(customer_id,request_no,shipping_address,discount_percent,ordered_at,status)
+WITH RECURSIVE n AS (SELECT 1 AS v UNION ALL SELECT v+1 FROM n WHERE v<25)
+SELECT $($pageBuyer.Id),CONCAT('page-',LPAD(v,2,'0')),'page fixture',10,'2030-01-01',
+       IF(MOD(v,2)=1,'CANCELLED','OPEN') FROM n;
+INSERT INTO customer_order_item(order_id,book_no,ordered_qty,list_unit_price,sale_unit_price)
+SELECT order_id,'VIEW-A',2,10,9 FROM customer_order WHERE customer_id=$($pageBuyer.Id);
+"@ | Out-Null
+$expectedPages=Sql "USE bookstore; SELECT order_id FROM customer_order WHERE customer_id=$($pageBuyer.Id) ORDER BY ordered_at DESC,order_id DESC;"
+$allPages=@()
+foreach($pageNo in 0..3) {
+    $pageRows=Api Get "/api/me/orders?page=$pageNo&size=7" $null $pageBuyer.Client 200
+    $allPages+=$pageRows
+}
+Check ($allPages.Count -eq 25 -and (($allPages.order_id -join ',') -eq ($expectedPages -join ','))) 'order pagination breaks timestamp ties by id without missing or repeating rows'
+$cancelledResponse=Api Get '/api/staff/orders?status=CANCELLED&size=100' $null $staff 200
+$cancelledPages=@($cancelledResponse | Where-Object {$_.customer_id -eq $pageBuyer.Id})
+Check ($cancelledPages.Count -eq 13 -and @($cancelledPages | Where-Object {$_.amount -ne 18 -or $_.ordered_qty -ne 2 -or $_.prepared_qty -ne 0 -or $_.dispatched_qty -ne 0}).Count -eq 0) 'paged order filter keeps historical prices and zero shipment totals'
+$otherPages=Api Get '/api/me/orders?size=100' $null $alice.Client 200
+Check ((Api Get '/api/me/orders?page=99&size=7' $null $pageBuyer.Client 200).Count -eq 0 -and @($otherPages | Where-Object {$_.customer_id -eq $pageBuyer.Id}).Count -eq 0) 'paged order query returns empty distant pages and preserves customer ownership'
+Sql (Get-Content -LiteralPath (Join-Path $root 'bookstore_performance.sql') -Raw -Encoding utf8) | Out-Null
+Sql (Get-Content -LiteralPath (Join-Path $root 'bookstore_performance.sql') -Raw -Encoding utf8) | Out-Null
+Check ((Sql "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA='bookstore' AND TABLE_NAME='customer_order' AND INDEX_NAME='idx_order_time';") -eq '1' -and (Api Get '/api/me/orders?size=100' $null $pageBuyer.Client 200).Count -eq 25) 'measured order time index migration is repeatable and preserves orders'

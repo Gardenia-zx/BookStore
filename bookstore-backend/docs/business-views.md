@@ -4,12 +4,13 @@
 
 ## 安装与升级
 
-空库先执行 `bookstore_lab15.sql`、`bookstore_customer_orders.sql`、`bookstore_procurement.sql`、`bookstore_operations.sql`，再执行根目录的 `bookstore_business_views.sql`，最后导入本地账号和真实书目。已有四个基础/增量脚本的数据库，只需备份后安装视图脚本，不重建表。
+空库先执行 `bookstore_lab15.sql`、`bookstore_customer_orders.sql`、`bookstore_procurement.sql`、`bookstore_operations.sql`，再执行根目录的 `bookstore_business_views.sql`、`bookstore_performance.sql`，最后导入本地账号和真实书目。已有四个基础/增量脚本的数据库，只需备份后安装视图脚本，不重建表。
 
 本地可使用现有迁移工具（需要 Python、PyYAML 和 MySQL 8 命令行）：
 
 ```powershell
 python bookstore-backend/scripts/migrate_operations.py --script views --apply
+python bookstore-backend/scripts/migrate_operations.py --script performance --apply
 ```
 
 该命令先进行含存储程序、触发器和事件的逻辑备份，再执行视图迁移；对除 `schema_migration` 外的全部基础表做 JSON 行快照与哈希核验，包括书目启停、库存、阈值、缺书、采购、余额和流水。报告与备份保存在已被 Git 忽略的 `bookstore-backend/data/backups/`。`schema_migration` 会新增视图版本标识，这是预期变化。
@@ -55,7 +56,7 @@ available_qty = 活动记录 ? max(needed_qty - open_qty, 0) : 0
 
 ### 订单汇总
 
-先按订单独立汇总订单明细，再独立汇总发货明细，最后与订单主表连接。这样三条订购明细、多个发货批次不会形成相互展开的重复金额。
+按当前订单分别汇总订购明细和发货明细，再与订单主表连接，避免两种明细相互展开造成重复金额。订单视图使用两个 LATERAL 相关汇总；OrderMapper 先在主表按顾客和状态过滤、按时间及编号分页，再连接该视图。列表与详情继续共用这一汇总口径。执行计划与结果对照见 [订单查询优化](order-query-optimization.md)。
 
 - `amount = SUM(ordered_qty * sale_unit_price)`，使用订单成交价，不使用当前书价。
 - `ordered_qty` 为订购量合计。
@@ -82,7 +83,7 @@ available_qty = 活动记录 ? max(needed_qty - open_qty, 0) : 0
 
 ## 验证与限制
 
-`scripts/views-checks.ps1` 由 `scripts/smoke.ps1` 在隔离数据库执行，新增 23 项断言，连同原 44 项共 67 项。覆盖：
+`scripts/views-checks.ps1` 由 `scripts/smoke.ps1` 在隔离数据库执行，包含视图23项及订单分页/索引回归4项，连同原44项共71项。覆盖：
 
 - 四个视图存在、INVOKER、真实可更新性和 CHECK OPTION。
 - 多作者、多关键词不重复书目，停用书目与店员维护分开。
@@ -92,4 +93,4 @@ available_qty = 活动记录 ? max(needed_qty - open_qty, 0) : 0
 - 只读账号的查询授权、拒绝写入、拒绝读账号哈希及店员视图。
 - 视图迁移重复执行保持库存、余额和流水。
 
-视图是查询定义，不是永久缓存，不保证查询提速。聚合可能需要临时结果，后续性能实验应以 `EXPLAIN ANALYZE` 和重复测量为依据。这里没有把尚未完成的性能实验或异库恢复计入视图验收。
+视图是查询定义，不是永久缓存，不保证查询提速。订单实验已保存三阶段执行计划和七次原始测量，验证缩小汇总范围与时间索引的收益；大OFFSET仍有扫描及排序成本。书目、作者、关键词和包含检索的后续优化与专项恢复验收仍分别记录。

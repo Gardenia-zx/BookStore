@@ -18,7 +18,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--apply', action='store_true', help='install selected schema after a successful backup')
-parser.add_argument('--script', choices=['operations', 'views'], default='operations', help='additive migration to install; views requires operations already installed')
+parser.add_argument('--script', choices=['operations', 'views', 'performance'], default='operations', help='additive migration; views/performance require operations already installed')
 parser.add_argument('--verify-from', type=Path, help='compare current original rows with a saved migration report, without writes')
 parser.add_argument('--mysql-bin', default=r'C:\Program Files\MySQL\MySQL Server 8.0\bin')
 args = parser.parse_args()
@@ -85,7 +85,7 @@ directory = ROOT / 'data/backups'
 directory.mkdir(parents=True, exist_ok=True)
 stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
 backup = directory / f'bookstore-before-{args.script}-{stamp}.sql'
-strict = args.script == 'views'
+strict = args.script in ('views', 'performance')
 before = snapshot(strict)
 dump = subprocess.run([str(Path(args.mysql_bin) / 'mysqldump.exe'), *connection,
                        '--single-transaction', '--routines', '--triggers', '--events',
@@ -96,7 +96,8 @@ if dump.returncode or not backup.is_file() or backup.stat().st_size < 100:
 if args.apply:
     if strict and sql("SELECT COUNT(*) FROM schema_migration WHERE version='20261212-bookstore-operations-v1';").strip() != b'1':
         raise RuntimeError('Install bookstore_operations.sql before the business views.')
-    script = 'bookstore_business_views.sql' if strict else 'bookstore_operations.sql'
+    script = {'views':'bookstore_business_views.sql', 'performance':'bookstore_performance.sql',
+              'operations':'bookstore_operations.sql'}[args.script]
     sql((ROOT.parent / script).read_text(encoding='utf-8'))
 after = snapshot(strict)
 if before != after:
