@@ -11,6 +11,8 @@ public class StockMapper {
     public StockMapper(JdbcStore db) { this.db=db; }
     public void requireMigration() {
         db.one("SELECT version FROM schema_migration WHERE version='20261212-bookstore-operations-v1' FOR UPDATE");
+        var installed=db.jdbc.queryForList("SELECT version FROM schema_migration WHERE version='20261213-bookstore-business-views-v1' FOR UPDATE");
+        if(installed.isEmpty()) throw new IllegalStateException("请先执行 bookstore_business_views.sql 安装四个业务视图");
     }
     public void initializePolicy(int value) {
         db.jdbc.update("INSERT INTO inventory_policy(policy_id,min_stock_qty) VALUES(1,?) ON DUPLICATE KEY UPDATE policy_id=1",value);
@@ -29,12 +31,11 @@ public class StockMapper {
     public void ensureShortage(String no) { db.jdbc.update("INSERT INTO shortage_record(book_no) VALUES(?) ON DUPLICATE KEY UPDATE shortage_id=shortage_id",no); }
     public long openQuantity(long id) {
         return db.jdbc.queryForObject("""
-            SELECT COALESCE(SUM(i.ordered_qty-COALESCE((SELECT SUM(m.qty_change) FROM purchase_receipt r
-            JOIN stock_movement m ON m.movement_id=r.movement_id
-            WHERE r.purchase_order_id=i.purchase_order_id AND r.shortage_id=i.shortage_id),0)),0)
-            FROM purchase_order_item i JOIN purchase_order p ON p.purchase_order_id=i.purchase_order_id
-            WHERE i.shortage_id=? AND p.status IN ('OPEN','PARTIAL')
+            SELECT COALESCE(SUM(open_qty),0) FROM v_purchase_item_progress WHERE shortage_id=?
             """,Long.class,id);
+    }
+    public Map<String,Object> shortageDemand(long id) {
+        return db.one("SELECT needed_qty,open_qty,available_qty FROM v_shortage_overview WHERE shortage_id=?",id);
     }
     public void status(long id,String status) { db.jdbc.update("UPDATE shortage_record SET status=?,closed_at=IF(? IN ('RESOLVED','CANCELLED'),CURRENT_TIMESTAMP(6),NULL) WHERE shortage_id=?",status,status,id); }
     public int addManual(long id,int qty,Long supplier) {
@@ -52,10 +53,10 @@ public class StockMapper {
         else if(!status.equals("ALL")) { where=" WHERE s.status=?";args.add(status); }
         args.add(size);args.add(StoreSupport.offset(page,size));
         return db.jdbc.queryForList("""
-            SELECT s.*,b.title,b.stock_qty,b.book_type,b.is_active,p.publisher_name,sup.supplier_name,
-              IF(s.active_flag=1,GREATEST(s.manual_remaining_qty,IF(b.is_active AND c.min_stock_qty>0,GREATEST(0,c.min_stock_qty-b.stock_qty),0)),0) AS needed_qty
-            FROM shortage_record s JOIN book b ON b.book_no=s.book_no JOIN publisher p ON p.publisher_id=b.publisher_id
-            LEFT JOIN supplier sup ON sup.supplier_id=s.preferred_supplier_id CROSS JOIN inventory_policy c
+            SELECT s.shortage_id,s.book_no,s.preferred_supplier_id,s.manual_requested_qty,s.manual_remaining_qty,
+                   s.status,s.registered_at,s.closed_at,s.active_flag,s.low_stock,s.title,s.stock_qty,
+                   s.book_type,s.is_active,s.publisher_name,s.supplier_name,s.needed_qty,s.open_qty,s.available_qty
+            FROM v_shortage_overview s
             """+where+" ORDER BY s.registered_at DESC,s.shortage_id DESC LIMIT ? OFFSET ?",args.toArray());
     }
     public List<Map<String,Object>> receiptByRequest(String no) { return db.jdbc.queryForList("SELECT * FROM stock_receipt WHERE request_no=?",no); }

@@ -17,7 +17,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--apply', action='store_true', help='install schema after a successful backup')
+parser.add_argument('--apply', action='store_true', help='install selected schema after a successful backup')
+parser.add_argument('--script', choices=['operations', 'views'], default='operations', help='additive migration to install; views requires operations already installed')
 parser.add_argument('--verify-from', type=Path, help='compare current original rows with a saved migration report, without writes')
 parser.add_argument('--mysql-bin', default=r'C:\Program Files\MySQL\MySQL Server 8.0\bin')
 args = parser.parse_args()
@@ -44,7 +45,17 @@ def sql(query):
         raise RuntimeError(run.stderr.decode('utf-8', errors='replace'))
     return run.stdout
 
-def snapshot():
+def snapshot(strict=False):
+    if strict:
+        # JSON encodes embedded newlines/tabs so a row remains one unambiguous line.
+        result = {}
+        tables = sql("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA='bookstore' AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME<>'schema_migration' ORDER BY TABLE_NAME;").decode('utf-8').splitlines()
+        for table in tables:
+            columns = sql("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='bookstore' AND TABLE_NAME='" + table.replace("'", "''") + "' ORDER BY ORDINAL_POSITION;").decode('utf-8').splitlines()
+            quoted = lambda name: '`' + name.replace('`', '``') + '`'
+            data = sorted(sql('SELECT JSON_ARRAY(' + ','.join(quoted(c) for c in columns) + ') FROM ' + quoted(table) + ';').splitlines())
+            result[table] = {'count':len(data), 'sha256':hashlib.sha256(b'\n'.join(data)).hexdigest()}
+        return result
     # Excludes new operational columns; verifies existing financial and catalog rows.
     tables = ['publisher', 'author', 'book_author', 'book_keyword', 'book_volume', 'book_supplier',
               'app_account', 'customer', 'supplier', 'supplier_account', 'supplier_catalog_entry',
@@ -61,8 +72,9 @@ def snapshot():
 if args.verify_from:
     if args.apply:
         raise SystemExit('--verify-from cannot be combined with --apply')
-    expected = json.loads(args.verify_from.read_text(encoding='utf-8'))['snapshot']
-    actual = snapshot()
+    saved = json.loads(args.verify_from.read_text(encoding='utf-8'))
+    expected = saved['snapshot']
+    actual = snapshot(saved.get('strict_snapshot', False))
     changed = [name for name in expected if expected[name] != actual.get(name)]
     if changed:
         raise SystemExit('Data changed in: ' + ', '.join(changed))
@@ -71,9 +83,10 @@ if args.verify_from:
 
 directory = ROOT / 'data/backups'
 directory.mkdir(parents=True, exist_ok=True)
-stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
-backup = directory / f'bookstore-before-operations-{stamp}.sql'
-before = snapshot()
+stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+backup = directory / f'bookstore-before-{args.script}-{stamp}.sql'
+strict = args.script == 'views'
+before = snapshot(strict)
 dump = subprocess.run([str(Path(args.mysql_bin) / 'mysqldump.exe'), *connection,
                        '--single-transaction', '--routines', '--triggers', '--events',
                        '--set-gtid-purged=OFF', '--hex-blob', '--result-file=' + str(backup), 'bookstore'],
@@ -81,12 +94,17 @@ dump = subprocess.run([str(Path(args.mysql_bin) / 'mysqldump.exe'), *connection,
 if dump.returncode or not backup.is_file() or backup.stat().st_size < 100:
     raise RuntimeError('Backup failed: ' + dump.stderr.decode('utf-8', errors='replace'))
 if args.apply:
-    sql((ROOT.parent / 'bookstore_operations.sql').read_text(encoding='utf-8'))
-after = snapshot()
+    if strict and sql("SELECT COUNT(*) FROM schema_migration WHERE version='20261212-bookstore-operations-v1';").strip() != b'1':
+        raise RuntimeError('Install bookstore_operations.sql before the business views.')
+    script = 'bookstore_business_views.sql' if strict else 'bookstore_operations.sql'
+    sql((ROOT.parent / script).read_text(encoding='utf-8'))
+after = snapshot(strict)
 if before != after:
     raise RuntimeError('Original data changed during migration; inspect backup and concurrent activity.')
-report = {'backup':str(backup), 'schema_applied':args.apply, 'original_rows_preserved':True, 'snapshot':after}
-report_path = directory / f'operations-migration-{stamp}.json'
+report = {'backup':str(backup), 'schema_applied':args.apply, 'script':args.script, 'strict_snapshot':strict, 'original_rows_preserved':True, 'snapshot':after}
+if strict and args.apply:
+    report['views'] = sql("SELECT TABLE_NAME,SECURITY_TYPE,IS_UPDATABLE FROM information_schema.VIEWS WHERE TABLE_SCHEMA='bookstore' ORDER BY TABLE_NAME;").decode('utf-8').splitlines()
+report_path = directory / f'{args.script}-migration-{stamp}.json'
 report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
 print(json.dumps({'backup':str(backup), 'schema_applied':args.apply, 'original_rows_preserved':True,
                   'books':after['book']['count'], 'report':str(report_path)}, ensure_ascii=False))

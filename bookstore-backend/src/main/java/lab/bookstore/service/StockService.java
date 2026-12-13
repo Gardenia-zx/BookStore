@@ -60,9 +60,7 @@ public class StockService {
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public List<Map<String,Object>> shortages(String status,int page,int size) {
         if(status!=null && !Set.of("ALL","PENDING","PURCHASING","RESOLVED","CANCELLED").contains(status)) throw badRequest("无效缺书状态");
-        var rows=stock.shortages(status,page,size);
-        for(var row:rows) { long open=stock.openQuantity(number(row,"shortage_id"));row.put("open_qty",open);row.put("available_qty",Math.max(0,number(row,"needed_qty")-open)); }
-        return rows;
+        return stock.shortages(status,page,size);
     }
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public Map<String,Object> register(long actor,Register request) {
@@ -148,12 +146,11 @@ public class StockService {
             return purchase(number(old.get(0),"purchase_order_id"));
         }
         stock.supplier(request.supplierId());
-        long min=number(stock.policy(),"min_stock_qty");
         for(var e:byBook.entrySet()) {
             var b=lock(e.getKey());var s=stock.lockShortage(e.getValue());
             if(!enabled(b.get("is_active")) || !Set.of("PENDING","PURCHASING").contains(s.get("status"))) throw conflict("书目停用或缺书记录已结束");
-            long need=Math.max(number(s,"manual_remaining_qty"),min>0?Math.max(0,min-number(b,"stock_qty")):0);
-            if(qty.get(e.getValue())>Math.max(0,need-stock.openQuantity(e.getValue()))) throw conflict("采购数量超过尚未覆盖的缺书需求："+e.getKey());
+            // 先持有书籍和缺书行锁，再通过视图读取统一需求口径；锁与写入仍针对基础表。
+            if(qty.get(e.getValue())>number(stock.shortageDemand(e.getValue()),"available_qty")) throw conflict("采购数量超过尚未覆盖的缺书需求："+e.getKey());
         }
         long id=purchases.insert(request.requestNo(),body,request.supplierId(),actor);
         qty.forEach((s,q)->purchases.item(id,s,q));byBook.keySet().forEach(this::reconcile);

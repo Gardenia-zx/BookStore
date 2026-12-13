@@ -11,6 +11,7 @@
 !/bookstore_customer_orders.sql
 !/bookstore_procurement.sql
 !/bookstore_operations.sql
+!/bookstore_business_views.sql
 !/bookstore_local_accounts.sql
 !/bookstore_real_catalog.sql
 

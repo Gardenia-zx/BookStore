@@ -92,6 +92,7 @@ public class OrderService {
         return mapper.list(customerId, status, page, size);
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> detail(long orderId, Long customerId) {
         var header = mapper.detailHeader(orderId, customerId);
         return Map.of(

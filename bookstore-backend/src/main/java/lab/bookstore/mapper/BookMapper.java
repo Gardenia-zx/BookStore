@@ -17,14 +17,14 @@ public class BookMapper {
     public List<Map<String, Object>> browse(String bookNo, String title, String publisher,
             String keyword, String author, Integer authorOrder, boolean fuzzy, int page, int size) {
         var sql = new StringBuilder("""
-                SELECT b.book_no, b.title, b.book_type, b.price, b.stock_qty, b.cover_url, p.publisher_name
-                FROM book b JOIN publisher p ON p.publisher_id = b.publisher_id
-                WHERE b.is_active = TRUE
+                SELECT b.book_no, b.title, b.book_type, b.price, b.stock_qty, b.cover_url, b.publisher_name
+                FROM v_book_catalog b
+                WHERE 1=1
                 """);
         var parameters = new ArrayList<Object>();
         filter(sql, parameters, "b.book_no", bookNo, false);
         filter(sql, parameters, "b.title", title, fuzzy);
-        filter(sql, parameters, "p.publisher_name", publisher, fuzzy);
+        filter(sql, parameters, "b.publisher_name", publisher, fuzzy);
         if (keyword != null && !keyword.isBlank()) {
             sql.append(" AND EXISTS (SELECT 1 FROM book_keyword k WHERE k.book_no = b.book_no");
             filter(sql, parameters, "k.keyword_text", keyword, fuzzy);
@@ -60,8 +60,7 @@ public class BookMapper {
 
     public Map<String, Object> detailHeader(String bookNo) {
         return db.one("""
-                        SELECT b.*, p.publisher_name FROM book b JOIN publisher p ON p.publisher_id = b.publisher_id
-                        WHERE b.book_no = ? AND b.is_active = TRUE
+                        SELECT * FROM v_book_catalog WHERE book_no = ?
                         """, bookNo);
     }
 

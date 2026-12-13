@@ -15,11 +15,8 @@ public class ProcurementMapper {
     public Map<String,Object> lock(long id) { return db.one("SELECT * FROM purchase_order WHERE purchase_order_id=? FOR UPDATE",id); }
     public Map<String,Object> header(long id) { return db.one("SELECT p.purchase_order_id,p.supplier_id,s.supplier_name,p.status,p.request_no,p.operator_id,p.created_at FROM purchase_order p JOIN supplier s ON s.supplier_id=p.supplier_id WHERE p.purchase_order_id=?",id); }
     public List<Map<String,Object>> items(long id) { return db.jdbc.queryForList("""
-        SELECT i.shortage_id,s.book_no,b.title,i.ordered_qty,
-          COALESCE((SELECT SUM(m.qty_change) FROM purchase_receipt r JOIN stock_movement m ON m.movement_id=r.movement_id
-                    WHERE r.purchase_order_id=i.purchase_order_id AND r.shortage_id=i.shortage_id),0) AS received_qty
-        FROM purchase_order_item i JOIN shortage_record s ON s.shortage_id=i.shortage_id JOIN book b ON b.book_no=s.book_no
-        WHERE i.purchase_order_id=? ORDER BY s.book_no
+        SELECT shortage_id,book_no,title,ordered_qty,received_qty
+        FROM v_purchase_item_progress WHERE purchase_order_id=? ORDER BY book_no
         """,id); }
     public List<Map<String,Object>> list(String status,int page,int size) {
         return db.jdbc.queryForList("SELECT p.purchase_order_id,p.supplier_id,s.supplier_name,p.status,p.request_no,p.created_at FROM purchase_order p JOIN supplier s ON s.supplier_id=p.supplier_id WHERE (? IS NULL OR p.status=?) ORDER BY p.purchase_order_id DESC LIMIT ? OFFSET ?",status,status,size,StoreSupport.offset(page,size));

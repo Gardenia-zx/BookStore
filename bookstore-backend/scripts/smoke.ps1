@@ -131,7 +131,7 @@ try {
         try { Sql 'SELECT 1;' | Out-Null; $dbReady=$true; break } catch {}
     }
     if (-not $dbReady) { throw 'Isolated MySQL could not start' }
-    foreach ($schema in @('bookstore_lab15.sql','bookstore_customer_orders.sql','bookstore_procurement.sql','bookstore_operations.sql')) {
+    foreach ($schema in @('bookstore_lab15.sql','bookstore_customer_orders.sql','bookstore_procurement.sql','bookstore_operations.sql','bookstore_business_views.sql')) {
         Sql (Get-Content -LiteralPath $schema -Raw -Encoding utf8) | Out-Null
     }
     Sql @"
@@ -242,6 +242,7 @@ SELECT 'OUT:forced-fail:1','LAB-FAIL',1,account_id FROM app_account WHERE login_
     $state = Sql "USE bookstore; SELECT CONCAT(stock_qty,':',(SELECT COUNT(*) FROM shipment WHERE order_id=$failed),':',(SELECT COUNT(*) FROM customer_account_entry WHERE business_event_no='DEBIT:forced-fail')) FROM book WHERE book_no='LAB-FAIL';"
     Check ($state -eq '1:0:0' -and (Api Get '/api/me/profile' $null $bob.Client 200).balance -eq $balance) 'failure after debit rolls back balance, shipment and stock'
     . (Join-Path $PSScriptRoot 'operations-checks.ps1')
+    . (Join-Path $PSScriptRoot 'views-checks.ps1')
     if ($Review) {
         $reviewFile=Join-Path $root 'bookstore-backend/data/backups/operations-review.json'
         $stopFile=Join-Path $runPath 'finish-review'

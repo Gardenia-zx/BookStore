@@ -66,9 +66,8 @@ public class OrderMapper {
     public List<Map<String, Object>> list(Long customerId, String status, int page, int size) {
         return db.jdbc.queryForList("""
                 SELECT o.order_id, o.customer_id, o.ordered_at, o.status, o.shipping_address, o.discount_percent,
-                       (SELECT SUM(i.ordered_qty * i.sale_unit_price)
-                        FROM customer_order_item i WHERE i.order_id = o.order_id) AS amount
-                FROM customer_order o
+                       o.amount,o.ordered_qty,o.prepared_qty,o.dispatched_qty
+                FROM v_order_summary o
                 WHERE (? IS NULL OR o.customer_id = ?) AND (? IS NULL OR o.status = ?)
                 ORDER BY o.ordered_at DESC, o.order_id DESC LIMIT ? OFFSET ?
                 """, customerId, customerId, status, status, size, StoreSupport.offset(page, size));
@@ -76,10 +75,7 @@ public class OrderMapper {
 
     public Map<String, Object> detailHeader(long orderId, Long customerId) {
         return db.one("""
-                SELECT o.*,
-                       (SELECT SUM(i.ordered_qty * i.sale_unit_price)
-                        FROM customer_order_item i WHERE i.order_id = o.order_id) AS amount
-                FROM customer_order o
+                SELECT o.* FROM v_order_summary o
                 WHERE o.order_id = ? AND (? IS NULL OR o.customer_id = ?)
                 """, orderId, customerId, customerId);
     }

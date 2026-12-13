@@ -4,13 +4,14 @@
 
 ## 已有数据库升级
 
-先停止旧后端，再备份并执行根目录的 `bookstore_operations.sql`。该脚本增加表、列、存储过程和两个触发器，不重建已有表，不重置书籍、库存、订单、余额或流水。脚本可以重复执行；MySQL DDL 会隐式提交，升级失败应修正后重跑，不能依赖事务回滚 DDL。
+先停止旧后端，再备份并依次执行根目录的 `bookstore_operations.sql` 和 `bookstore_business_views.sql`。四个业务视图与权限验证见 [视图说明](business-views.md)。该脚本增加表、列、存储过程和两个触发器，不重建已有表，不重置书籍、库存、订单、余额或流水。脚本可以重复执行；MySQL DDL 会隐式提交，升级失败应修正后重跑，不能依赖事务回滚 DDL。
 
 本地也可运行以下命令。脚本读取现有 `application.yml` 及环境变量，通过子进程环境传递数据库密码，不把密码写入命令行。备份和核验报告写入已忽略的 `data/backups/`。
 
 ```powershell
 cd BookStore
 python bookstore-backend/scripts/migrate_operations.py --apply
+python bookstore-backend/scripts/migrate_operations.py --script views --apply
 ```
 
 需要 MySQL 8 命令行工具、Python 和 PyYAML。后端数据库账号需要已有表的 SELECT/INSERT/UPDATE/DELETE 和存储过程 EXECUTE 权限；建表与创建触发器使用有权限的迁移账号。不要在迁移过程中使用 `--force` 忽略 SQL 错误。

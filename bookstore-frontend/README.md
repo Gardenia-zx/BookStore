@@ -42,7 +42,7 @@ npm run dev
 
 初始测试密码 `Bookstore@2026`，顾客 `demo_customer1`、店员 `demo_admin`、供应商 `demo_supplier1`。已有账号若改过密码，以数据库当前密码为准。
 
-店员工作区新增“书目维护”“库存与入库”“缺书管理”“采购与到货”。这些页面调用后端实际接口，可维护多作者、关键字和套书，登记整批入库，调整库存阈值，从缺书记录生成采购单并分批登记到货。使用前安装 `../bookstore_operations.sql`；操作与事务边界见 [库存采购说明](../bookstore-backend/docs/inventory-procurement.md)。
+店员工作区新增“书目维护”“库存与入库”“缺书管理”“采购与到货”。这些页面调用后端实际接口，可维护多作者、关键字和套书，登记整批入库，调整库存阈值，从缺书记录生成采购单并分批登记到货。使用前安装 `../bookstore_operations.sql` 和 `../bookstore_business_views.sql`；操作与事务边界见 [库存采购说明](../bookstore-backend/docs/inventory-procurement.md)。
 
 ## 构建与部署
 
