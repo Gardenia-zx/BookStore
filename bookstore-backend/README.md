@@ -103,6 +103,8 @@ mvn package
 
 原有 `bookNo`、`title`、`publisher`、`keyword`、`author`、`authorOrder` 和 `fuzzy` 参数继续用于分类与精确筛选；这些条件与 `q` 取交集。它们默认精确匹配，`fuzzy=true` 使用包含匹配；`q` 的包含匹配不依赖该开关。列表通过 `page`、`size` 分页，页码从0开始。
 
+普通文本搜索以UNION生成去重书号集合，再固定候选集合先于书目视图读取；附加条件过滤后统一分页。少量和无匹配场景减少重复查询，多匹配场景保留候选构建与排序成本。三类输入的真实计划、七次计时与取舍见 [统一搜索优化](docs/search-query-optimization.md)。
+
 ### 一笔订单
 
 1. 顾客下单传 `{"requestNo":"order-001","shippingAddress":"收货地址","items":[{"bookNo":"9787040591255","quantity":2}]}`。后端按书号取价并保存折扣，当时库存不足仍可以下单。

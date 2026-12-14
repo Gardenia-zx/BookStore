@@ -18,29 +18,37 @@ public class BookMapper {
             String keyword, String author, Integer authorOrder, boolean fuzzy, int page, int size) {
         var sql = new StringBuilder("""
                 SELECT b.book_no, b.title, b.book_type, b.price, b.stock_qty, b.cover_url, b.publisher_name
-                FROM v_book_catalog b
-                WHERE 1=1
+                FROM
                 """);
         var parameters = new ArrayList<Object>();
-        if (q != null && !q.isBlank()) {
-            String compact = q.replaceAll("[\\s-]", "");
-            if (compact.matches("(?:978|979)[0-9]{10}")) {
-                filter(sql, parameters, "b.book_no", compact, false);
-            } else {
-                sql.append("""
-                         AND (b.book_no = ? OR b.title LIKE ? ESCAPE '!'
-                              OR EXISTS (SELECT 1 FROM book_author qa JOIN author a ON a.author_id = qa.author_id
-                                         WHERE qa.book_no = b.book_no AND a.author_name LIKE ? ESCAPE '!')
-                              OR EXISTS (SELECT 1 FROM book_keyword qk
-                                         WHERE qk.book_no = b.book_no AND qk.keyword_text LIKE ? ESCAPE '!'))
-                        """);
-                parameters.add(q);
-                String pattern = containsPattern(q);
-                parameters.add(pattern);
-                parameters.add(pattern);
-                parameters.add(pattern);
-            }
+        String compact = q == null ? "" : q.replaceAll("[\\s-]", "");
+        boolean isbn = compact.matches("(?:978|979)[0-9]{10}");
+        if (q != null && !q.isBlank() && !isbn) {
+            // 各分支独立匹配书号并去重；不在分支中截取，保持附加筛选和任意页语义。
+            sql.append("""
+                    (
+                        SELECT book_no FROM book WHERE book_no = ?
+                        UNION
+                        SELECT book_no FROM book WHERE title LIKE ? ESCAPE '!'
+                        UNION
+                        SELECT ba.book_no FROM author a
+                        JOIN book_author ba ON ba.author_id = a.author_id
+                        WHERE a.author_name LIKE ? ESCAPE '!'
+                        UNION
+                        SELECT book_no FROM book_keyword WHERE keyword_text LIKE ? ESCAPE '!'
+                    ) matched
+                    STRAIGHT_JOIN v_book_catalog b ON b.book_no = matched.book_no
+                    """);
+            parameters.add(q);
+            String pattern = containsPattern(q);
+            parameters.add(pattern);
+            parameters.add(pattern);
+            parameters.add(pattern);
+        } else {
+            sql.append("v_book_catalog b\n");
         }
+        sql.append(" WHERE 1=1");
+        if (isbn) filter(sql, parameters, "b.book_no", compact, false);
         filter(sql, parameters, "b.book_no", bookNo, false);
         filter(sql, parameters, "b.title", title, fuzzy);
         filter(sql, parameters, "b.publisher_name", publisher, fuzzy);
