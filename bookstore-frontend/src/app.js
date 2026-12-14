@@ -1,6 +1,7 @@
 import {createOperations} from './operations.js';
 import categories from './categories.json';
 import {api} from './api.js';
+import {createShippingAddress} from './shipping-address.js';
 import {initMotion, openDrawer, closeDrawer, closeAllDrawers, mountShelf, destroyShelf, reveal, animateCart, enterView, setHomeActive, closeSearch} from './motion.js';
 import './styles/app.scss';
 import './styles/motion.scss';
@@ -9,6 +10,7 @@ import './styles/categories.scss';
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const shippingAddress = createShippingAddress(document);
 const state = {
   user: null, profile: null, cart: new Map(), order: null, customer: null, supplier: null,
   pages: {}, bookFilters: new URLSearchParams(), books: [], view: "home", detail: null, pendingView: null, authMode: "login", orderStatus: ""
@@ -178,7 +180,7 @@ function clearIdentity() {
     "inquiry-list", "supplier-list", "supplier-published", "catalog-list"]) $(id).replaceChildren();
   $("profile-form").reset();
   $("password-form").reset();
-  $("order-address").value = "";
+  shippingAddress.reset();
   $("order-detail-panel").hidden = $("shipment-panel").hidden = true;
   $("selected-customer").textContent = "请从列表选择一位客户。";
   $("supplier-update").reset();
@@ -322,7 +324,7 @@ async function loadProfile() {
   form.elements.name.value = data.customer_name;
   form.elements.address.value = data.address;
   form.elements.email.value = data.email || "";
-  if (!$("order-address").value) $("order-address").value = data.address;
+  shippingAddress.prefill(data.address);
   facts($("account-summary"), [["客户编号", data.customer_id], ["余额", money(data.balance)],
     ["信用等级", data.grade_no + " 级"], ["折扣", data.discount_percent + "%"],
     ["透支额度", data.overdraft_mode === "UNLIMITED" ? "不限额" : data.overdraft_mode === "NONE" ? "不允许透支" : money(data.credit_limit)]]);
@@ -554,7 +556,8 @@ $("book-search").addEventListener("reset", () => {
 bindForm("order-create", "订单已提交，可在订单列表查看", async (data) => {
   if (!state.cart.size) throw new Error("请先从目录加入订购图书。");
   const result = await api("POST", "/api/me/orders", {
-    ...data, items: [...state.cart.values()].map((row) => ({ bookNo: row.book_no, quantity: row.quantity }))
+    requestNo: data.requestNo, shippingAddress: shippingAddress.value(),
+    items: [...state.cart.values()].map((row) => ({ bookNo: row.book_no, quantity: row.quantity }))
   });
   state.cart.clear();
   renderCart();

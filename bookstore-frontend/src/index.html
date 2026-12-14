@@ -92,7 +92,15 @@
 <div class="section-heading"><h2>确认订购</h2><span class="muted">库存不足的图书也可以订购</span></div>
 <div id="cart"></div>
 <form class="form-grid two" id="order-create">
-<label class="wide">收货地址<input id="order-address" maxlength="512" name="shippingAddress" required=""/></label>
+<fieldset class="wide shipping-address"><legend>收货地址</legend>
+<div class="address-regions">
+<label>省份<select id="order-province" autocomplete="address-level1" required=""><option value="">请选择省份</option></select></label>
+<label>城市<select id="order-city" autocomplete="address-level2" required="" disabled=""><option value="">请先选择省份</option></select></label>
+<label>区／县<select id="order-district" autocomplete="address-level3" required="" disabled=""><option value="">请先选择城市</option></select></label>
+</div>
+<label>详细地址<textarea id="order-address" maxlength="512" rows="2" autocomplete="street-address" placeholder="街道、乡镇、小区、楼栋及门牌号" aria-describedby="order-address-hint" required=""></textarea></label>
+<p class="muted" id="order-address-hint">请选择省、市、区县，并填写详细地址；提交前请核对自动带入的地址。</p>
+</fieldset>
 <input id="order-request" maxlength="64" name="requestNo" pattern="[A-Za-z0-9_-]+" required="" type="hidden"/>
 <div class="form-actions"><button class="primary" type="submit">提交订单</button></div>
 </form>
